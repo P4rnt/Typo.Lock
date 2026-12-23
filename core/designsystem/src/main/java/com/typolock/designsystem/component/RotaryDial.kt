@@ -67,7 +67,7 @@ fun RotaryDial(
             .onSizeChanged { center = Offset(it.width / 2f, it.height / 2f) }
             .pointerInput(snapped) {
                 awaitPointerEventScope {
-                    var previousAngle: Float? = null
+                    var previousAngle: Double? = null
                     while (true) {
                         val event = awaitPointerEvent()
                         val pressed = event.changes.filter { it.pressed }
@@ -106,16 +106,12 @@ fun RotaryDial(
             for (i in 0 until DIAL_TICK_COUNT) {
                 val angle = (i.toFloat() / DIAL_TICK_COUNT) * 2 * PI - PI / 2
                 val active = (i.toFloat() / DIAL_TICK_COUNT) <= fraction
+                val cos = kotlin.math.cos(angle).toFloat()
+                val sin = kotlin.math.sin(angle).toFloat()
                 drawLine(
                     color = if (active) activeColor else inactiveColor,
-                    start = Offset(
-                        center.x + tickInner * kotlin.math.cos(angle),
-                        center.y + tickInner * kotlin.math.sin(angle),
-                    ),
-                    end = Offset(
-                        center.x + tickOuter * kotlin.math.cos(angle),
-                        center.y + tickOuter * kotlin.math.sin(angle),
-                    ),
+                    start = Offset(center.x + tickInner * cos, center.y + tickInner * sin),
+                    end = Offset(center.x + tickOuter * cos, center.y + tickOuter * sin),
                     strokeWidth = if (active) 3.dp.toPx() else 2.dp.toPx(),
                     cap = StrokeCap.Round,
                 )
@@ -123,11 +119,11 @@ fun RotaryDial(
             // Needle
             val needleAngle = fraction * 2 * PI - PI / 2
             drawLine(
-                color = MaterialTheme.colorScheme.primary,
+                color = activeColor,
                 start = Offset(center.x, center.y),
                 end = Offset(
-                    center.x + tickInner * 0.82f * kotlin.math.cos(needleAngle),
-                    center.y + tickInner * 0.82f * kotlin.math.sin(needleAngle),
+                    center.x + tickInner * 0.82f * kotlin.math.cos(needleAngle).toFloat(),
+                    center.y + tickInner * 0.82f * kotlin.math.sin(needleAngle).toFloat(),
                 ),
                 strokeWidth = 3.dp.toPx(),
                 cap = StrokeCap.Round,
