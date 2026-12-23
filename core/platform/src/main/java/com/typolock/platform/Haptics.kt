@@ -23,11 +23,11 @@ object Haptics {
         } else {
             @Suppress("DEPRECATION") context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         } ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        // Short reject buzz (40ms). VibrationEffect primitives differ
+        // across OEM SDK builds, so keep this to the universal one-shot.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             vibrator.vibrate(
-                VibrationEffect.startComposition()
-                    .addPrimitive(VibrationEffect.PRIMITIVE_REJECT, 1.0f)
-                    .build(),
+                VibrationEffect.createOneShot(40, VibrationEffect.DEFAULT_AMPLITUDE),
             )
         } else {
             @Suppress("DEPRECATION")
