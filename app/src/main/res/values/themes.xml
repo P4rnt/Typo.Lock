@@ -15,7 +15,7 @@
 
     <!-- Launcher splash (Android 12+ SplashScreen API). The cinematic
          reveal itself is a Compose overlay in SplashActivity. -->
-    <style name="Theme.TypoLock.Splash" parent="android:Theme.SplashScreen">
+    <style name="Theme.TypoLock.Splash" parent="Theme.SplashScreen">
         <item name="android:windowSplashScreenBackground">#0E0E10</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="android:windowSplashScreenIconBackgroundColor">#141414</item>
