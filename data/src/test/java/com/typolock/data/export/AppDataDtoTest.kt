@@ -32,8 +32,8 @@ class AppDataDtoTest {
             noteTags = listOf(NoteTagDto(5L, "journal")),
         )
 
-        val encoded = json.encodeToString(original)
-        val decoded = json.decodeFromString<AppDataDto>(encoded)
+        val encoded = json.encodeToString(AppDataDto.serializer(), original)
+        val decoded = json.decodeFromString(AppDataDto.serializer(), encoded)
 
         assertEquals(original, decoded)
         assertEquals(6, decoded.recordCount)
@@ -41,7 +41,8 @@ class AppDataDtoTest {
 
     @Test
     fun unknownKeysAreIgnoredForFutureVersions() {
-        val decoded = json.decodeFromString<AppDataDto>(
+        val decoded = json.decodeFromString(
+            AppDataDto.serializer(),
             """{"version":1,"modes":[],"futureField":42}""",
         )
         assertEquals(1, decoded.version)
