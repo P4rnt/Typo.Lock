@@ -177,9 +177,9 @@ fun FocusScreen(
             }
 
             Spacer(modifier = Modifier.height(Spacing.xl))
+            val context = androidx.compose.ui.platform.LocalContext.current
             TypoPrimaryButton(
                 onClick = {
-                    val context = androidx.compose.ui.platform.LocalContext.current
                     viewModel.startLockSession { session ->
                         LockActivity.start(context, "", session.strict)
                     }

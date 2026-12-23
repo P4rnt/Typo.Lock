@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -57,6 +58,7 @@ private val MODE_ICON_OPTIONS = listOf(
 )
 
 /** Add / edit a mode: name, icon, default duration, strict, friction type. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModeFormSheet(
     editing: FocusMode?,
@@ -145,6 +147,7 @@ fun ModeFormSheet(
 }
 
 /** List of modes with edit / delete. Built-ins can be edited, never deleted. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModeListSheet(
     modes: List<FocusMode>,

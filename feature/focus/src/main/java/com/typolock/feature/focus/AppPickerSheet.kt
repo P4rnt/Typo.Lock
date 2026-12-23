@@ -156,7 +156,7 @@ private fun AppRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
-            .offset { androidx.compose.ui.geometry.Offset(offsetX.value, 0f) }
+            .offset { androidx.compose.ui.unit.IntOffset(offsetX.value.toInt(), 0) }
             .clickable { onToggle(!checked) }
             .padding(horizontal = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
