@@ -8,4 +8,4 @@
     android:canRetrieveWindowContent="false"
     android:canPerformGestures="false"
     android:notificationTimeout="100"
-    android:accessibilityFlags="flagIncludeInteractiveWindows" />
+    android:accessibilityFlags="flagRetrieveInteractiveWindows" />
