@@ -73,6 +73,7 @@ dependencies {
     implementation(project(":data"))
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:focus"))
+    implementation(project(":feature:blocker"))
     implementation(project(":feature:habits"))
 
     implementation(libs.org.jetbrains.kotlinx.coroutines.android)

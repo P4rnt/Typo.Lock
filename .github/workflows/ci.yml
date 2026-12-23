@@ -49,8 +49,8 @@ jobs:
             grep -nE "FAILED|Error:|Lint found|What went wrong:" lint.log | head -40 | while IFS= read -r line; do
               echo "::error::LINT: $line"
             done || true
-            grep -n -B2 -A2 "Error:" lint.log | head -60 | while IFS= read -r line; do
-              echo "::error::LINT-CTX: $line"
+            grep -nE "Error:.*\[[A-Za-z]+\]" lint.log | head -30 | while IFS= read -r line; do
+              echo "::error::LINT-ISSUE: $line"
             done || true
           fi
           if [ -f build.log ]; then
