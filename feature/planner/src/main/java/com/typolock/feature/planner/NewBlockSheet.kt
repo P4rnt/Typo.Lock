@@ -21,9 +21,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.material3.timepicker.TimePicker
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -106,8 +105,8 @@ fun NewBlockSheet(
     }
     var pickingStart by remember { mutableStateOf(false) }
     var pickingEnd by remember { mutableStateOf(false) }
-    val startPicker = rememberTimePickerState(initialHour = startHour, initialMinute = startMinute)
-    val endPicker = rememberTimePickerState(initialHour = endHour, initialMinute = endMinute)
+    val startPicker = androidx.compose.material3.rememberTimePickerState(initialHour = startHour, initialMinute = startMinute)
+    val endPicker = androidx.compose.material3.rememberTimePickerState(initialHour = endHour, initialMinute = endMinute)
 
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     val zone = ZoneId.systemDefault()
