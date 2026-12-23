@@ -48,7 +48,7 @@ jobs:
         if: always()
         run: |
           if [ -f tests.log ]; then
-            grep -nE "FAILED|What went wrong:|tests? failed" tests.log | head -30 | while IFS= read -r line; do
+            grep -nE "^e: |FAILED|What went wrong:|tests? failed" tests.log | head -40 | while IFS= read -r line; do
               echo "::error::TEST: $line"
             done || true
             grep -rnE "<failure|<error" --include="TEST-*.xml" */build/test-results/ 2>/dev/null | head -20 | while IFS= read -r line; do
