@@ -103,7 +103,7 @@ fun NoteDto.toEntity(): Note = Note(
     pinned = pinned, wordCount = wordCount,
 )
 
-fun Tag.toDto(): TagDto = TagDto(
+fun Tag.toDto(): TagDto = TagDto(tagId = tagId, label = label)
 
 fun TagDto.toEntity(): Tag = Tag(tagId = tagId, label = label)
 

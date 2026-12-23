@@ -47,11 +47,11 @@ class AppDataExporter(
             noteTags = database.tagDao().getAllNoteTags().map { it.toDto() },
             towerFloors = database.towerFloorDao().getAll().map { it.toDto() },
         )
-        return json.encodeToString(dto)
+        return json.encodeToString(AppDataDto.serializer(), dto)
     }
 
     override suspend fun importJson(jsonText: String): ImportResult = runCatching {
-        val dto = json.decodeFromString<AppDataDto>(jsonText)
+        val dto = json.decodeFromString(AppDataDto.serializer(), jsonText)
         if (dto.version > AppDataDto().version) {
             return ImportResult.Failure("Backup version ${dto.version} is newer than this app")
         }
@@ -68,12 +68,12 @@ class AppDataExporter(
             database.towerFloorDao().clearAll()
             database.modeDao().clearAll()
 
-            database.modeDao().insertAll(dto.modes.map { ModeDto.toEntity() })
+            database.modeDao().insertAll(dto.modes.map { it.toEntity() })
             dto.habits.forEach { database.habitDao().insert(it.toEntity()) }
             dto.habitLogs.forEach { database.habitLogDao().insert(it.toEntity()) }
             dto.focusSessions.forEach { database.focusSessionDao().insert(it.toEntity()) }
-            database.blockRuleDao().insertAll(dto.blockRules.map { BlockRuleDto.toEntity() })
-            database.allowlistDao().insertAll(dto.allowlist.map { AllowlistItemDto.toEntity() })
+            database.blockRuleDao().insertAll(dto.blockRules.map { it.toEntity() })
+            database.allowlistDao().insertAll(dto.allowlist.map { it.toEntity() })
             dto.plannerEvents.forEach { database.plannerEventDao().insert(it.toEntity()) }
             dto.notes.forEach { database.noteDao().insert(it.toEntity()) }
             dto.tags.forEach { database.tagDao().insertTag(it.toEntity()) }
