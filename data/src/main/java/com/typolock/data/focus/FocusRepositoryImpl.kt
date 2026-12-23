@@ -23,7 +23,7 @@ class FocusRepositoryImpl(
 ) : FocusRepository {
 
     override fun observeModes(): Flow<List<FocusMode>> =
-        database.modeDao().observeAll().map { modes -> modes.map(Mode::toDomain) }
+        database.modeDao().observeAll().map { modes -> modes.map { it.toDomain() } }
 
     override suspend fun getMode(id: String): FocusMode? =
         database.modeDao().getById(id)?.toDomain()
@@ -55,8 +55,8 @@ class FocusRepositoryImpl(
         }
 
     override suspend fun setAllowlist(modeId: String, entries: List<AppEntry>) {
-        require(entries.size <= MAX_ALLOWLIST) {
-            "Suitcase holds at most $MAX_ALLOWLIST apps"
+        require(entries.size <= FocusRepository.MAX_ALLOWLIST) {
+            "Suitcase holds at most $FocusRepository.MAX_ALLOWLIST apps"
         }
         database.withTransaction {
             database.allowlistDao().deleteAllForMode(modeId)

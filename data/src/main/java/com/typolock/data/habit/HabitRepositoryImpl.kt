@@ -16,7 +16,7 @@ class HabitRepositoryImpl(
 ) : HabitRepository {
 
     override fun observeActiveHabits(): Flow<List<Habit>> =
-        database.habitDao().observeActive().map { list -> list.map(HabitEntity::toDomain) }
+        database.habitDao().observeActive().map { list -> list.map { it.toDomain() } }
 
     override suspend fun getHabit(id: Long): Habit? =
         database.habitDao().getById(id)?.toDomain()
@@ -37,10 +37,10 @@ class HabitRepositoryImpl(
     }
 
     override fun observeLogsForHabit(habitId: Long): Flow<List<HabitLog>> =
-        database.habitLogDao().observeForHabit(habitId).map { list -> list.map(HabitLogEntity::toDomain) }
+        database.habitLogDao().observeForHabit(habitId).map { list -> list.map { it.toDomain() } }
 
     override suspend fun getLogsInRange(fromDate: String, toDate: String): List<HabitLog> =
-        database.habitLogDao().getForRange(fromDate, toDate).map(HabitLogEntity::toDomain)
+        database.habitLogDao().getForRange(fromDate, toDate).map { it.toDomain() }
 
     override suspend fun toggleToday(habitId: Long, localDate: String, targetValue: Int): Boolean {
         val existing = database.habitLogDao().getForDate(habitId, localDate)
