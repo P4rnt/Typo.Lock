@@ -28,5 +28,4 @@ ksp {
     // Exported schemas are committed (schemas/) so every migration is
     // verifiable — no fallbackToDestructiveMigration, ever.
     arg("room.schemaLocation", "$projectDir/schemas")
-    arg("room.generateKotlin", "true")
 }
