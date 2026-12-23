@@ -34,7 +34,9 @@ jobs:
 
       - name: Lint
         if: success()
-        run: ./gradlew :app:lintDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:lintDebug --stacktrace 2>&1 | tee lint.log
 
       - name: Unit tests
         if: success()
@@ -43,6 +45,14 @@ jobs:
       - name: Surface build errors
         if: always()
         run: |
+          if [ -f lint.log ]; then
+            grep -nE "FAILED|Error:|Lint found|What went wrong:" lint.log | head -40 | while IFS= read -r line; do
+              echo "::error::LINT: $line"
+            done || true
+            grep -n -B2 -A2 "Error:" lint.log | head -60 | while IFS= read -r line; do
+              echo "::error::LINT-CTX: $line"
+            done || true
+          fi
           if [ -f build.log ]; then
             grep -nE "^e: |^> Task .*FAILED|What went wrong:|^error:|Caused by:" build.log | head -60 | while IFS= read -r line; do
               echo "::error::$line"
