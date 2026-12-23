@@ -22,6 +22,7 @@ import com.typolock.database.entity.Note
 import com.typolock.database.entity.NoteFts
 import com.typolock.database.entity.NoteTag
 import com.typolock.database.entity.PlannerEvent
+import com.typolock.database.entity.StreakFreeze
 import com.typolock.database.entity.Tag
 import com.typolock.database.entity.TowerFloor
 
@@ -44,8 +45,9 @@ import com.typolock.database.entity.TowerFloor
         Tag::class,
         NoteTag::class,
         TowerFloor::class,
+        StreakFreeze::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class TypoLockDatabase : RoomDatabase() {

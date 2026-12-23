@@ -52,7 +52,7 @@ fun FocusScreen(
     viewModel: FocusViewModel,
     onProfileClick: () -> Unit,
     onTowerClick: () -> Unit,
-    onLockClick: () -> Unit,
+    onLockClick: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val view = LocalView.current

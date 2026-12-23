@@ -1,7 +1,11 @@
-plugins {{
+plugins {
     alias(libs.plugins.kotlin.jvm)
-}}
+}
 
-kotlin {{
+kotlin {
     jvmToolchain(17)
-}}
+}
+
+dependencies {
+    implementation(libs.org.jetbrains.kotlinx.coroutines.core)
+}

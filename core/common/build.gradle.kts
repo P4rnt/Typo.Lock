@@ -1,7 +1,7 @@
-plugins {{
+plugins {
     alias(libs.plugins.kotlin.jvm)
-}}
+}
 
-kotlin {{
+kotlin {
     jvmToolchain(17)
-}}
+}

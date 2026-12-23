@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.typolock.designsystem.component.TypoPrimaryButton
 import com.typolock.designsystem.component.TypoTextButton
 import androidx.compose.material3.MaterialTheme
@@ -91,9 +92,9 @@ fun OnboardingScreen(viewModel: OnboardingViewModel) {
             Column(modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.lg)) {
                 TypoPrimaryButton(
                     onClick = {
-                        // Continue — pager scroll is handled by the button's own page advance
-                        // via the state holder below; keep it simple and animate forward.
-                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                        scope.launch {
+                            pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                        }
                     },
                 ) {
                     Text("Continue")

@@ -33,7 +33,6 @@ class SessionForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val session = intent?.getParcelableExtra<ActiveSession>(EXTRA_SESSION)
-            ?: intent?.let { readSessionFromIntent(it) }
         if (session == null) {
             stopSelf()
             return START_NOT_STICKY
@@ -55,7 +54,7 @@ class SessionForegroundService : Service() {
     }
 
     private fun buildNotification(session: ActiveSession) = NotificationCompat.Builder(this, CHANNEL_ID)
-        .setSmallIcon(com.typolock.platform.R.drawable.ic_notification_placeholder)
+        .setSmallIcon(com.typolock.platform.R.drawable.ic_notification)
         .setContentTitle("Focus session active")
         .setContentText("${session.modeName} · ${remainingLabel(session)} left")
         .setOngoing(true)

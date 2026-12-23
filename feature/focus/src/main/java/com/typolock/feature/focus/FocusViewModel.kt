@@ -3,7 +3,9 @@ package com.typolock.feature.focus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.typolock.data.session.SessionManager
 import com.typolock.designsystem.component.snapDurationMinutes
+import com.typolock.platform.ActiveSession
 import com.typolock.domain.model.AppEntry
 import com.typolock.domain.model.FocusMode
 import com.typolock.domain.repository.FocusRepository
@@ -37,6 +39,7 @@ data class FocusUiState(
 class FocusViewModel(
     private val focusRepository: FocusRepository,
     settingsRepository: SettingsRepository,
+    private val sessionManager: SessionManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(FocusUiState())
@@ -141,6 +144,23 @@ class FocusViewModel(
 
     fun updateMode(mode: FocusMode) {
         viewModelScope.launch { focusRepository.updateMode(mode) }
+    }
+
+    /** Start a real session via [SessionManager] and hand the session to the caller (opens LockActivity). */
+    fun startLockSession(onStarted: (ActiveSession) -> Unit) {
+        val state = _state.value
+        val mode = state.selectedMode ?: return
+        viewModelScope.launch {
+            val session = sessionManager.startSession(
+                modeId = mode.id,
+                modeName = mode.name,
+                durationMin = state.durationMinutes,
+                strict = mode.strictDefault,
+                allowlist = state.allowlist,
+                blocklist = state.blocklist,
+            )
+            onStarted(session)
+        }
     }
 
     fun deleteMode(modeId: String) {

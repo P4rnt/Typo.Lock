@@ -56,6 +56,8 @@ class SettingsRepositoryImpl(
         private val KEY_ONBOARDING = booleanPreferencesKey("onboarding_completed")
         private val KEY_GOALS = stringPreferencesKey("goals")
         private val KEY_PARACHUTES = intPreferencesKey("parachutes_per_month")
+        private val KEY_DEFAULT_DURATION = intPreferencesKey("default_duration_min")
+        private val KEY_DEFAULT_MODE = stringPreferencesKey("default_mode_id")
 
         private fun decode(prefs: Preferences): Settings = Settings(
             themeMode = prefs[KEY_THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
@@ -83,6 +85,8 @@ class SettingsRepositoryImpl(
             prefs[KEY_ONBOARDING] = settings.onboardingCompleted
             prefs[KEY_GOALS] = settings.goals.joinToString(",")
             prefs[KEY_PARACHUTES] = settings.parachutesPerMonth
+            prefs[KEY_DEFAULT_DURATION] = settings.defaultDurationMin
+            prefs[KEY_DEFAULT_MODE] = settings.defaultModeId
         }
     }
 }

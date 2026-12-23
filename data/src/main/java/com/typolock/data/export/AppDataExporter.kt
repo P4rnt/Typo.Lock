@@ -37,7 +37,7 @@ class AppDataExporter(
         val dto = AppDataDto(
             modes = database.modeDao().getAll().map { ModeDto.fromEntity(it) },
             habits = database.habitDao().getAll().map { HabitDto.fromEntity(it) },
-            habitLogs = emptyList(), // see note below
+            habitLogs = database.habitLogDao().getAll().map { HabitLogDto.fromEntity(it) },
             focusSessions = database.focusSessionDao().getAll().map { FocusSessionDto.fromEntity(it) },
             blockRules = database.blockRuleDao().getAll().map { BlockRuleDto.fromEntity(it) },
             allowlist = database.allowlistDao().getAll().map { AllowlistItemDto.fromEntity(it) },

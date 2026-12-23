@@ -13,7 +13,11 @@ class AppDataDtoTest {
     fun roundTripPreservesData() {
         val original = AppDataDto(
             modes = listOf(
-                ModeDto("study", "Study", "book-open", 45, false, true, 1_000L),
+                ModeDto(
+                    id = "study", name = "Study", iconKey = "book-open",
+                    defaultDurationMin = 45, strictDefault = false,
+                    frictionType = "breathing", isBuiltIn = true, createdAt = 1_000L,
+                ),
             ),
             habits = listOf(
                 HabitDto(7L, "Deep Study", "zap", "[0,1,2,3,4,5,6]", "duration", 45, null, "study", 0, null),

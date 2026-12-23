@@ -9,6 +9,7 @@ import kotlinx.parcelize.Parcelize
  * AccessibilityService can decide in milliseconds and a process death
  * does not lose the lock. Room holds the historical record instead.
  */
+@Parcelize
 data class ActiveSession(
     val sessionId: Long,
     val modeId: String,
