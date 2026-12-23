@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +47,7 @@ import com.typolock.platform.InstalledApps
  * Blocklist (no cap). Local selection state, persisted on Done.
  * Hitting the cap shakes the row twice and fires a REJECT haptic.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppPickerSheet(
     title: String,
@@ -63,6 +65,7 @@ fun AppPickerSheet(
         mutableStateOf(initialSelected.associate { it.packageName to it })
     }
     var shakingPackage by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
 
     val filtered = remember(apps, query) {
         if (query.isBlank()) apps else apps.filter { it.label.contains(query, ignoreCase = true) }
@@ -111,11 +114,11 @@ fun AppPickerSheet(
                         onToggle = { wantOn ->
                             if (wantOn && maxItems != null && !AllowlistRules.canAdd(selected.size)) {
                                 shakingPackage = app.packageName
-                                Haptics.reject(LocalContext.current)
+                                Haptics.reject(context)
                             } else if (wantOn) {
-                                selected[app.packageName] = app
+                                selected = selected + (app.packageName to app)
                             } else {
-                                selected.remove(app.packageName)
+                                selected = selected - app.packageName
                             }
                         },
                     )
@@ -141,10 +144,11 @@ private fun AppRow(
     val offsetX = remember { Animatable(0f) }
     LaunchedEffect(shaking) {
         if (shaking) {
-            offsetX.animateTo(-8.dp.toPx(), tween(50))
-            offsetX.animateTo(8.dp.toPx(), tween(50))
-            offsetX.animateTo(-8.dp.toPx(), tween(50))
-            offsetX.animateTo(8.dp.toPx(), tween(50))
+            val step = with(density) { 8.dp.toPx() }
+            offsetX.animateTo(-step, tween(50))
+            offsetX.animateTo(step, tween(50))
+            offsetX.animateTo(-step, tween(50))
+            offsetX.animateTo(step, tween(50))
             offsetX.animateTo(0f, tween(50))
         }
     }
