@@ -57,17 +57,18 @@ android {
     buildFeatures {
         compose = true
     }
-    lint {
-        // Text report so CI can surface every error, not just the first.
-        reports {
-            text {
-                enabled.set(true)
-            }
-        }
-    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+// Text lint report so CI can surface every error, not just the first.
+lint {
+    reports {
+        text {
+            enabled.set(true)
         }
     }
 }
