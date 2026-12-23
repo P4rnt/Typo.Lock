@@ -1,56 +1,122 @@
 package com.typolock.designsystem.icons
 
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.unit.dp
 
 /** Lucide icon (2px stroke, 24dp grid). Generated from lucide-icons/lucide - do not hand-edit. */
 
 public val Pin: ImageVector = run {
     val vector = ImageVector.Builder("Pin", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.path(
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(12f, 17f, false),
+            PathNode.VerticalLineTo(22f, false),
+        ),
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(12f, 17f)
-        relativeVerticalLineTo(5f)
-    }
-    vector.path(
+    )
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(9f, 10.76f, false),
+            PathNode.LineTo(8.9508f, 11.2f, false),
+            PathNode.LineTo(8.8059f, 11.6184f, false),
+            PathNode.LineTo(8.5726f, 11.9946f, false),
+            PathNode.LineTo(8.2622f, 12.3103f, false),
+            PathNode.LineTo(7.89f, 12.55f, false),
+            PathNode.LineTo(6.11f, 13.45f, false),
+            PathNode.LineTo(5.7378f, 13.6897f, false),
+            PathNode.LineTo(5.4274f, 14.0054f, false),
+            PathNode.LineTo(5.1941f, 14.3816f, false),
+            PathNode.LineTo(5.0492f, 14.8f, false),
+            PathNode.LineTo(5f, 15.24f, false),
+            PathNode.VerticalLineTo(16f, false),
+            PathNode.LineTo(5.0251f, 16.2225f, false),
+            PathNode.LineTo(5.099f, 16.4339f, false),
+            PathNode.LineTo(5.2182f, 16.6235f, false),
+            PathNode.LineTo(5.3765f, 16.7818f, false),
+            PathNode.LineTo(5.5661f, 16.901f, false),
+            PathNode.LineTo(5.7775f, 16.9749f, false),
+            PathNode.LineTo(6f, 17f, false),
+            PathNode.HorizontalLineTo(18f, false),
+            PathNode.LineTo(18.2225f, 16.9749f, false),
+            PathNode.LineTo(18.4339f, 16.901f, false),
+            PathNode.LineTo(18.6235f, 16.7818f, false),
+            PathNode.LineTo(18.7818f, 16.6235f, false),
+            PathNode.LineTo(18.901f, 16.4339f, false),
+            PathNode.LineTo(18.9749f, 16.2225f, false),
+            PathNode.LineTo(19f, 16f, false),
+            PathNode.VerticalLineTo(15.24f, false),
+            PathNode.LineTo(18.9508f, 14.8f, false),
+            PathNode.LineTo(18.8059f, 14.3816f, false),
+            PathNode.LineTo(18.5726f, 14.0054f, false),
+            PathNode.LineTo(18.2622f, 13.6897f, false),
+            PathNode.LineTo(17.89f, 13.45f, false),
+            PathNode.LineTo(16.11f, 12.55f, false),
+            PathNode.LineTo(15.7378f, 12.3103f, false),
+            PathNode.LineTo(15.4274f, 11.9946f, false),
+            PathNode.LineTo(15.1941f, 11.6184f, false),
+            PathNode.LineTo(15.0492f, 11.2f, false),
+            PathNode.LineTo(15f, 10.76f, false),
+            PathNode.VerticalLineTo(7f, false),
+            PathNode.LineTo(15.0251f, 6.7775f, false),
+            PathNode.LineTo(15.099f, 6.5661f, false),
+            PathNode.LineTo(15.2182f, 6.3765f, false),
+            PathNode.LineTo(15.3765f, 6.2182f, false),
+            PathNode.LineTo(15.5661f, 6.099f, false),
+            PathNode.LineTo(15.7775f, 6.0251f, false),
+            PathNode.LineTo(16f, 6f, false),
+            PathNode.LineTo(16.4786f, 5.9419f, false),
+            PathNode.LineTo(16.9294f, 5.7709f, false),
+            PathNode.LineTo(17.3262f, 5.497f, false),
+            PathNode.LineTo(17.646f, 5.1361f, false),
+            PathNode.LineTo(17.87f, 4.7092f, false),
+            PathNode.LineTo(17.9854f, 4.2411f, false),
+            PathNode.LineTo(17.9854f, 3.7589f, false),
+            PathNode.LineTo(17.87f, 3.2908f, false),
+            PathNode.LineTo(17.646f, 2.8639f, false),
+            PathNode.LineTo(17.3262f, 2.503f, false),
+            PathNode.LineTo(16.9294f, 2.2291f, false),
+            PathNode.LineTo(16.4786f, 2.0581f, false),
+            PathNode.LineTo(16f, 2f, false),
+            PathNode.HorizontalLineTo(8f, false),
+            PathNode.LineTo(7.5214f, 2.0581f, false),
+            PathNode.LineTo(7.0706f, 2.2291f, false),
+            PathNode.LineTo(6.6738f, 2.503f, false),
+            PathNode.LineTo(6.354f, 2.8639f, false),
+            PathNode.LineTo(6.13f, 3.2908f, false),
+            PathNode.LineTo(6.0146f, 3.7589f, false),
+            PathNode.LineTo(6.0146f, 4.2411f, false),
+            PathNode.LineTo(6.13f, 4.7092f, false),
+            PathNode.LineTo(6.354f, 5.1361f, false),
+            PathNode.LineTo(6.6738f, 5.497f, false),
+            PathNode.LineTo(7.0706f, 5.7709f, false),
+            PathNode.LineTo(7.5214f, 5.9419f, false),
+            PathNode.LineTo(8f, 6f, false),
+            PathNode.LineTo(8.2225f, 6.0251f, false),
+            PathNode.LineTo(8.4339f, 6.099f, false),
+            PathNode.LineTo(8.6235f, 6.2182f, false),
+            PathNode.LineTo(8.7818f, 6.3765f, false),
+            PathNode.LineTo(8.901f, 6.5661f, false),
+            PathNode.LineTo(8.9749f, 6.7775f, false),
+            PathNode.LineTo(9f, 7f, false),
+            PathNode.Close(),
+        ),
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(9f, 10.76f)
-        arcTo(Rect(5f, 8.7589f, 9f, 12.7589f), 0.0304f, 63.5463f, forceMoveTo = true)
-        relativeLineTo(-1.78f, 0.9f)
-        arcTo(Rect(5f, 13.2411f, 9f, 17.2411f), -116.423f, -63.5463f, forceMoveTo = true)
-        verticalLineTo(16f)
-        arcTo(Rect(5f, 15f, 7f, 17f), 180f, -90f, forceMoveTo = true)
-        relativeHorizontalLineTo(12f)
-        arcTo(Rect(17f, 15f, 19f, 17f), 90f, -90f, forceMoveTo = true)
-        relativeVerticalLineTo(-0.76f)
-        arcTo(Rect(15f, 13.2411f, 19f, 17.2411f), -0.0304f, -63.5463f, forceMoveTo = true)
-        relativeLineTo(-1.78f, -0.9f)
-        arcTo(Rect(15f, 8.7589f, 19f, 12.7589f), 116.423f, 63.5463f, forceMoveTo = true)
-        verticalLineTo(7f)
-        arcTo(Rect(15f, 6f, 17f, 8f), 180f, 90f, forceMoveTo = true)
-        arcTo(Rect(14f, 2f, 18f, 6f), 90f, -180f, forceMoveTo = true)
-        horizontalLineTo(8f)
-        arcTo(Rect(6f, 2f, 10f, 6f), -90f, -180f, forceMoveTo = true)
-        arcTo(Rect(7f, 6f, 9f, 8f), -90f, 90f, forceMoveTo = true)
-        close()
-    }
+    )
     vector.build()
 }

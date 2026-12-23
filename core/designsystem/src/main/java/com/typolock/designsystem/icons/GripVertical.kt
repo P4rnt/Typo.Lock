@@ -1,89 +1,239 @@
 package com.typolock.designsystem.icons
 
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.unit.dp
 
 /** Lucide icon (2px stroke, 24dp grid). Generated from lucide-icons/lucide - do not hand-edit. */
 
 public val GripVertical: ImageVector = run {
     val vector = ImageVector.Builder("GripVertical", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.path(
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(8f, 12f, false),
+            PathNode.LineTo(8.0291f, 11.7607f, false),
+            PathNode.LineTo(8.1145f, 11.5353f, false),
+            PathNode.LineTo(8.2515f, 11.3369f, false),
+            PathNode.LineTo(8.4319f, 11.177f, false),
+            PathNode.LineTo(8.6454f, 11.065f, false),
+            PathNode.LineTo(8.8795f, 11.0073f, false),
+            PathNode.LineTo(9.1205f, 11.0073f, false),
+            PathNode.LineTo(9.3546f, 11.065f, false),
+            PathNode.LineTo(9.5681f, 11.177f, false),
+            PathNode.LineTo(9.7485f, 11.3369f, false),
+            PathNode.LineTo(9.8855f, 11.5353f, false),
+            PathNode.LineTo(9.9709f, 11.7607f, false),
+            PathNode.LineTo(10f, 12f, false),
+            PathNode.LineTo(9.9709f, 12.2393f, false),
+            PathNode.LineTo(9.8855f, 12.4647f, false),
+            PathNode.LineTo(9.7485f, 12.6631f, false),
+            PathNode.LineTo(9.5681f, 12.823f, false),
+            PathNode.LineTo(9.3546f, 12.935f, false),
+            PathNode.LineTo(9.1205f, 12.9927f, false),
+            PathNode.LineTo(8.8795f, 12.9927f, false),
+            PathNode.LineTo(8.6454f, 12.935f, false),
+            PathNode.LineTo(8.4319f, 12.823f, false),
+            PathNode.LineTo(8.2515f, 12.6631f, false),
+            PathNode.LineTo(8.1145f, 12.4647f, false),
+            PathNode.LineTo(8.0291f, 12.2393f, false),
+            PathNode.LineTo(8f, 12f, false),
+        ),
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(8f, 12f)
-        arcTo(Rect(8f, 11f, 10f, 13f), 180f, 180f, forceMoveTo = true)
-        arcTo(Rect(8f, 11f, 10f, 13f), 0f, 180f, forceMoveTo = true)
-    }
-    vector.path(
+    )
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(8f, 5f, false),
+            PathNode.LineTo(8.0291f, 4.7607f, false),
+            PathNode.LineTo(8.1145f, 4.5353f, false),
+            PathNode.LineTo(8.2515f, 4.3369f, false),
+            PathNode.LineTo(8.4319f, 4.177f, false),
+            PathNode.LineTo(8.6454f, 4.065f, false),
+            PathNode.LineTo(8.8795f, 4.0073f, false),
+            PathNode.LineTo(9.1205f, 4.0073f, false),
+            PathNode.LineTo(9.3546f, 4.065f, false),
+            PathNode.LineTo(9.5681f, 4.177f, false),
+            PathNode.LineTo(9.7485f, 4.3369f, false),
+            PathNode.LineTo(9.8855f, 4.5353f, false),
+            PathNode.LineTo(9.9709f, 4.7607f, false),
+            PathNode.LineTo(10f, 5f, false),
+            PathNode.LineTo(9.9709f, 5.2393f, false),
+            PathNode.LineTo(9.8855f, 5.4647f, false),
+            PathNode.LineTo(9.7485f, 5.6631f, false),
+            PathNode.LineTo(9.5681f, 5.823f, false),
+            PathNode.LineTo(9.3546f, 5.935f, false),
+            PathNode.LineTo(9.1205f, 5.9927f, false),
+            PathNode.LineTo(8.8795f, 5.9927f, false),
+            PathNode.LineTo(8.6454f, 5.935f, false),
+            PathNode.LineTo(8.4319f, 5.823f, false),
+            PathNode.LineTo(8.2515f, 5.6631f, false),
+            PathNode.LineTo(8.1145f, 5.4647f, false),
+            PathNode.LineTo(8.0291f, 5.2393f, false),
+            PathNode.LineTo(8f, 5f, false),
+        ),
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(8f, 5f)
-        arcTo(Rect(8f, 4f, 10f, 6f), 180f, 180f, forceMoveTo = true)
-        arcTo(Rect(8f, 4f, 10f, 6f), 0f, 180f, forceMoveTo = true)
-    }
-    vector.path(
+    )
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(8f, 19f, false),
+            PathNode.LineTo(8.0291f, 18.7607f, false),
+            PathNode.LineTo(8.1145f, 18.5353f, false),
+            PathNode.LineTo(8.2515f, 18.3369f, false),
+            PathNode.LineTo(8.4319f, 18.177f, false),
+            PathNode.LineTo(8.6454f, 18.065f, false),
+            PathNode.LineTo(8.8795f, 18.0073f, false),
+            PathNode.LineTo(9.1205f, 18.0073f, false),
+            PathNode.LineTo(9.3546f, 18.065f, false),
+            PathNode.LineTo(9.5681f, 18.177f, false),
+            PathNode.LineTo(9.7485f, 18.3369f, false),
+            PathNode.LineTo(9.8855f, 18.5353f, false),
+            PathNode.LineTo(9.9709f, 18.7607f, false),
+            PathNode.LineTo(10f, 19f, false),
+            PathNode.LineTo(9.9709f, 19.2393f, false),
+            PathNode.LineTo(9.8855f, 19.4647f, false),
+            PathNode.LineTo(9.7485f, 19.6631f, false),
+            PathNode.LineTo(9.5681f, 19.823f, false),
+            PathNode.LineTo(9.3546f, 19.935f, false),
+            PathNode.LineTo(9.1205f, 19.9927f, false),
+            PathNode.LineTo(8.8795f, 19.9927f, false),
+            PathNode.LineTo(8.6454f, 19.935f, false),
+            PathNode.LineTo(8.4319f, 19.823f, false),
+            PathNode.LineTo(8.2515f, 19.6631f, false),
+            PathNode.LineTo(8.1145f, 19.4647f, false),
+            PathNode.LineTo(8.0291f, 19.2393f, false),
+            PathNode.LineTo(8f, 19f, false),
+        ),
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(8f, 19f)
-        arcTo(Rect(8f, 18f, 10f, 20f), 180f, 180f, forceMoveTo = true)
-        arcTo(Rect(8f, 18f, 10f, 20f), 0f, 180f, forceMoveTo = true)
-    }
-    vector.path(
+    )
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(14f, 12f, false),
+            PathNode.LineTo(14.0291f, 11.7607f, false),
+            PathNode.LineTo(14.1145f, 11.5353f, false),
+            PathNode.LineTo(14.2515f, 11.3369f, false),
+            PathNode.LineTo(14.4319f, 11.177f, false),
+            PathNode.LineTo(14.6454f, 11.065f, false),
+            PathNode.LineTo(14.8795f, 11.0073f, false),
+            PathNode.LineTo(15.1205f, 11.0073f, false),
+            PathNode.LineTo(15.3546f, 11.065f, false),
+            PathNode.LineTo(15.5681f, 11.177f, false),
+            PathNode.LineTo(15.7485f, 11.3369f, false),
+            PathNode.LineTo(15.8855f, 11.5353f, false),
+            PathNode.LineTo(15.9709f, 11.7607f, false),
+            PathNode.LineTo(16f, 12f, false),
+            PathNode.LineTo(15.9709f, 12.2393f, false),
+            PathNode.LineTo(15.8855f, 12.4647f, false),
+            PathNode.LineTo(15.7485f, 12.6631f, false),
+            PathNode.LineTo(15.5681f, 12.823f, false),
+            PathNode.LineTo(15.3546f, 12.935f, false),
+            PathNode.LineTo(15.1205f, 12.9927f, false),
+            PathNode.LineTo(14.8795f, 12.9927f, false),
+            PathNode.LineTo(14.6454f, 12.935f, false),
+            PathNode.LineTo(14.4319f, 12.823f, false),
+            PathNode.LineTo(14.2515f, 12.6631f, false),
+            PathNode.LineTo(14.1145f, 12.4647f, false),
+            PathNode.LineTo(14.0291f, 12.2393f, false),
+            PathNode.LineTo(14f, 12f, false),
+        ),
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(14f, 12f)
-        arcTo(Rect(14f, 11f, 16f, 13f), 180f, 180f, forceMoveTo = true)
-        arcTo(Rect(14f, 11f, 16f, 13f), 0f, 180f, forceMoveTo = true)
-    }
-    vector.path(
+    )
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(14f, 5f, false),
+            PathNode.LineTo(14.0291f, 4.7607f, false),
+            PathNode.LineTo(14.1145f, 4.5353f, false),
+            PathNode.LineTo(14.2515f, 4.3369f, false),
+            PathNode.LineTo(14.4319f, 4.177f, false),
+            PathNode.LineTo(14.6454f, 4.065f, false),
+            PathNode.LineTo(14.8795f, 4.0073f, false),
+            PathNode.LineTo(15.1205f, 4.0073f, false),
+            PathNode.LineTo(15.3546f, 4.065f, false),
+            PathNode.LineTo(15.5681f, 4.177f, false),
+            PathNode.LineTo(15.7485f, 4.3369f, false),
+            PathNode.LineTo(15.8855f, 4.5353f, false),
+            PathNode.LineTo(15.9709f, 4.7607f, false),
+            PathNode.LineTo(16f, 5f, false),
+            PathNode.LineTo(15.9709f, 5.2393f, false),
+            PathNode.LineTo(15.8855f, 5.4647f, false),
+            PathNode.LineTo(15.7485f, 5.6631f, false),
+            PathNode.LineTo(15.5681f, 5.823f, false),
+            PathNode.LineTo(15.3546f, 5.935f, false),
+            PathNode.LineTo(15.1205f, 5.9927f, false),
+            PathNode.LineTo(14.8795f, 5.9927f, false),
+            PathNode.LineTo(14.6454f, 5.935f, false),
+            PathNode.LineTo(14.4319f, 5.823f, false),
+            PathNode.LineTo(14.2515f, 5.6631f, false),
+            PathNode.LineTo(14.1145f, 5.4647f, false),
+            PathNode.LineTo(14.0291f, 5.2393f, false),
+            PathNode.LineTo(14f, 5f, false),
+        ),
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(14f, 5f)
-        arcTo(Rect(14f, 4f, 16f, 6f), 180f, 180f, forceMoveTo = true)
-        arcTo(Rect(14f, 4f, 16f, 6f), 0f, 180f, forceMoveTo = true)
-    }
-    vector.path(
+    )
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(14f, 19f, false),
+            PathNode.LineTo(14.0291f, 18.7607f, false),
+            PathNode.LineTo(14.1145f, 18.5353f, false),
+            PathNode.LineTo(14.2515f, 18.3369f, false),
+            PathNode.LineTo(14.4319f, 18.177f, false),
+            PathNode.LineTo(14.6454f, 18.065f, false),
+            PathNode.LineTo(14.8795f, 18.0073f, false),
+            PathNode.LineTo(15.1205f, 18.0073f, false),
+            PathNode.LineTo(15.3546f, 18.065f, false),
+            PathNode.LineTo(15.5681f, 18.177f, false),
+            PathNode.LineTo(15.7485f, 18.3369f, false),
+            PathNode.LineTo(15.8855f, 18.5353f, false),
+            PathNode.LineTo(15.9709f, 18.7607f, false),
+            PathNode.LineTo(16f, 19f, false),
+            PathNode.LineTo(15.9709f, 19.2393f, false),
+            PathNode.LineTo(15.8855f, 19.4647f, false),
+            PathNode.LineTo(15.7485f, 19.6631f, false),
+            PathNode.LineTo(15.5681f, 19.823f, false),
+            PathNode.LineTo(15.3546f, 19.935f, false),
+            PathNode.LineTo(15.1205f, 19.9927f, false),
+            PathNode.LineTo(14.8795f, 19.9927f, false),
+            PathNode.LineTo(14.6454f, 19.935f, false),
+            PathNode.LineTo(14.4319f, 19.823f, false),
+            PathNode.LineTo(14.2515f, 19.6631f, false),
+            PathNode.LineTo(14.1145f, 19.4647f, false),
+            PathNode.LineTo(14.0291f, 19.2393f, false),
+            PathNode.LineTo(14f, 19f, false),
+        ),
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(14f, 19f)
-        arcTo(Rect(14f, 18f, 16f, 20f), 180f, 180f, forceMoveTo = true)
-        arcTo(Rect(14f, 18f, 16f, 20f), 0f, 180f, forceMoveTo = true)
-    }
+    )
     vector.build()
 }

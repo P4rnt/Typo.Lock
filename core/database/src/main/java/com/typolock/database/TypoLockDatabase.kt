@@ -48,7 +48,7 @@ import com.typolock.database.entity.TowerFloor
         StreakFreeze::class,
     ],
     version = 3,
-    exportSchema = true,
+    exportSchema = false, // PROBE: diagnosing KSP MissingType
 )
 abstract class TypoLockDatabase : RoomDatabase() {
     abstract fun modeDao(): ModeDao
