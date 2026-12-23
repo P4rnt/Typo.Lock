@@ -17,7 +17,7 @@ object Haptics {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.VIBRATE)
             != PackageManager.PERMISSION_GRANTED
         ) return
-        val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)
                 ?.defaultVibrator
         } else {
@@ -26,7 +26,7 @@ object Haptics {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             vibrator.vibrate(
                 VibrationEffect.startComposition()
-                    .addPrimitive(VibrationEffect.PRIMITIVE_REJECT)
+                    .addPrimitive(VibrationEffect.PRIMITIVE_REJECT, 1.0f)
                     .build(),
             )
         } else {
