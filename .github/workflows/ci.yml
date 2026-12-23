@@ -44,8 +44,11 @@ jobs:
         if: always()
         run: |
           if [ -f build.log ]; then
-            grep -nE "^e: |^> Task .*FAILED|What went wrong:|\[ksp\]|MissingType" build.log | head -60 | while IFS= read -r line; do
+            grep -nE "^e: |^> Task .*FAILED|What went wrong:" build.log | head -40 | while IFS= read -r line; do
               echo "::error::$line"
+            done
+            grep -n -B8 -A8 "MissingType" build.log | head -60 | while IFS= read -r line; do
+              echo "::error::KSP: $line"
             done
           fi
 
