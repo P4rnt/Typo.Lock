@@ -64,15 +64,6 @@ android {
     }
 }
 
-// Text lint report so CI can surface every error, not just the first.
-lint {
-    reports {
-        text {
-            enabled.set(true)
-        }
-    }
-}
-
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))
