@@ -14,6 +14,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Phase 8: exact alarms for Auto-Block (falls back to WorkManager
+         when the user has not granted it). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
     <application
         android:name=".TypoLockApplication"
         android:allowBackup="true"
@@ -77,13 +81,24 @@
         </service>
 
         <!-- Phase 6: recovers a live session (restarts the notification)
-             after reboot; Auto-Block alarm rescheduling joins in Phase 8. -->
+             after reboot. -->
         <receiver
             android:name=".BootReceiver"
             android:enabled="true"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Phase 8: Auto-Block exact alarms + 2-min reminder. -->
+        <receiver
+            android:name="com.typolock.data.planner.AutoBlockReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.typolock.action.AUTOBLOCK_START" />
+                <action android:name="com.typolock.action.AUTOBLOCK_REMIND" />
             </intent-filter>
         </receiver>
 

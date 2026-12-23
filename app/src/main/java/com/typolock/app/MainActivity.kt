@@ -24,7 +24,6 @@ import androidx.navigation.compose.rememberNavController
 import com.typolock.app.ui.components.BottomNavBar
 import com.typolock.app.ui.navigation.AppRoute
 import com.typolock.app.ui.profile.ProfileScreen
-import com.typolock.app.ui.tabs.PlanTabScreen
 import com.typolock.app.ui.tabs.WriteTabScreen
 import com.typolock.designsystem.theme.TypoLockDarkTheme
 
@@ -150,10 +149,21 @@ private fun TypoLockNavHost() {
                 popEnterTransition = { fadeIn(animationSpec = tween(200)) },
                 popExitTransition = { fadeOut(animationSpec = tween(200)) },
             ) {
-                PlanTabScreen(onProfileClick = {
-                    isProfileVisible = true
-                    navController.navigate(AppRoute.Profile)
-                })
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val app = context.applicationContext as TypoLockApplication
+                val plannerViewModel: com.typolock.feature.planner.PlannerViewModel =
+                    androidx.lifecycle.viewmodel.compose.viewModel(
+                    factory = com.typolock.feature.planner.PlannerViewModel.Factory(
+                        app.plannerRepository,
+                    ),
+                    )
+                com.typolock.feature.planner.PlannerScreen(
+                    viewModel = plannerViewModel,
+                    onProfileClick = {
+                        isProfileVisible = true
+                        navController.navigate(AppRoute.Profile)
+                    },
+                )
             }
             composable<AppRoute.Write>(
                 enterTransition = { fadeIn(animationSpec = tween(200)) },

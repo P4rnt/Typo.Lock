@@ -75,6 +75,7 @@ dependencies {
     implementation(project(":feature:focus"))
     implementation(project(":feature:blocker"))
     implementation(project(":feature:habits"))
+    implementation(project(":feature:planner"))
 
     implementation(libs.org.jetbrains.kotlinx.coroutines.android)
     implementation(libs.androidx.room.runtime)

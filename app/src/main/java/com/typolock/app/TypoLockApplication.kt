@@ -5,11 +5,13 @@ import androidx.room.Room
 import com.typolock.data.datastore.SettingsRepositoryImpl
 import com.typolock.data.focus.FocusRepositoryImpl
 import com.typolock.data.habit.HabitRepositoryImpl
+import com.typolock.data.planner.PlannerRepositoryImpl
 import com.typolock.data.seed.DatabaseSeeder
 import com.typolock.database.ALL_MIGRATIONS
 import com.typolock.database.TypoLockDatabase
 import com.typolock.domain.repository.FocusRepository
 import com.typolock.domain.repository.HabitRepository
+import com.typolock.domain.repository.PlannerRepository
 import com.typolock.domain.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,8 +35,12 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
         SettingsRepositoryImpl(this)
     }
 
-    val focusRepository: FocusRepository by lazy {
+    override val focusRepository: FocusRepository by lazy {
         FocusRepositoryImpl(database, this)
+    }
+
+    override val plannerRepository: PlannerRepository by lazy {
+        PlannerRepositoryImpl(this, database)
     }
 
     val habitRepository: HabitRepository by lazy {
@@ -55,6 +61,8 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
         super.onCreate()
         scope.launch {
             DatabaseSeeder(database.modeDao(), database.allowlistDao()).seedIfNeeded()
+            // Phase 8: (re)schedule future Auto-Block alarms on every start.
+            runCatching { plannerRepository.rescheduleAutoBlocks() }
         }
     }
 }
