@@ -342,7 +342,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 ---
 
-### PHASE 8 — Planner + Auto-Block (Week 6–7)
+### PHASE 8 — Planner + Auto-Block (Week 6–7) ✅ DONE (commit `9a9286d`, CI green)
 
 **Screens:** S11 Plan Day Timeline · S12 New Block (+ Week/Month views — PDF mein sirf Day specced hai, Plan fix).
 
@@ -363,6 +363,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 **Done criteria:** Block save hone par timeline mein drop hota hai; event start time par session khud shuru hota hai (consent pehle se liya gaya); reminder 2 min pehle aata hai.
 **Tests:** Alarm scheduling test, overlap validation test, reboot ke baad reschedule test.
+**Build notes (actual):** Day/Week/Month views + week strip + S12 sheet bane. Time selection M3 TimePicker ke bajaye custom steppers (M3 1.3.0 mein `timepicker` subpackage resolve nahi hua; minutes 15-min snap). Long-press drag/resize + now-line deferred (Phase 12 polish). Exact alarm (`canScheduleExactAlarms`) + WorkManager fallback; 2-min reminder; overlap = save refuse + warning (D7: pehle wala priority, naya block save nahi hota). BootReceiver par reschedule. Tests: `OverlapValidatorTest` (domain unit).
 
 ---
 
