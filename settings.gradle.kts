@@ -1,12 +1,9 @@
 pluginManagement {
     repositories {
-        google {
-            mavenContent {
-                includeGroupAndSubgroups("androidx")
-                includeGroupAndSubgroups("com.android")
-                includeGroupAndSubgroups("com.google.android")
-            }
-        }
+        // Plain google() — AGP's plugin classpath pulls com.google.*
+        // transitive artifacts (e.g. com.google.testing.platform) that a
+        // mavenContent group filter would block.
+        google()
         mavenCentral()
         gradlePluginPortal()
     }
