@@ -98,7 +98,7 @@ fun HeatmapCell(
     valueDescription: String? = null,
 ) {
     val color: Color = heatmapColor(level, isDark)
-    androidx.compose.foundation.Box(
+    androidx.compose.foundation.layout.Box(
         modifier = modifier
             .size(cellSize)
             .clip(RoundedCornerShape(3.dp))

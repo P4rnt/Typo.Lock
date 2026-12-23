@@ -1,7 +1,6 @@
 package com.typolock.designsystem.component
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gesture.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,12 +93,12 @@ fun RotaryDial(
             },
         contentAlignment = Alignment.Center,
     ) {
+        val activeColor = MaterialTheme.colorScheme.primary
+        val inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
         Canvas(modifier = Modifier.fillMaxSize()) {
             val radius = size.toPx() / 2f
             val tickOuter = radius - 8.dp.toPx()
             val tickInner = tickOuter - 14.dp.toPx()
-            val activeColor = MaterialTheme.colorScheme.primary
-            val inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
             for (i in 0 until DIAL_TICK_COUNT) {
                 val angle = (i.toFloat() / DIAL_TICK_COUNT) * 2 * PI - PI / 2
                 val active = (i.toFloat() / DIAL_TICK_COUNT) <= fraction

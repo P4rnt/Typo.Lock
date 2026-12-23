@@ -63,6 +63,7 @@ fun TypoCheckbox(
                 ),
         ) {
             if (progress > 0f) {
+                val primaryColor = MaterialTheme.colorScheme.primary
                 Canvas(modifier = Modifier.matchParentSize()) {
                     val check = Path().apply {
                         moveTo(6.dp.toPx(), 14.dp.toPx())
@@ -74,7 +75,7 @@ fun TypoCheckbox(
                     measure.getSegment(0f, progress * measure.length, visible)
                     drawPath(
                         path = visible,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = primaryColor,
                         style = Stroke(
                             width = 2.5.dp.toPx(),
                             cap = StrokeCap.Round,

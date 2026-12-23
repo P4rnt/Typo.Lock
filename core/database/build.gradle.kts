@@ -21,6 +21,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    // DAOs return Flow<...>; Room's KSP processor needs coroutines on the
+    // compile classpath directly (room-ktx's transitive copy is not enough
+    // for KSP type resolution — it reported [MissingType] on the database).
+    implementation(libs.org.jetbrains.kotlinx.coroutines.android)
     ksp(libs.androidx.room.compiler)
 }
 
