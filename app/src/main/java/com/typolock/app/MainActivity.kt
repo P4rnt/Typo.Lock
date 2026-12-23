@@ -23,7 +23,6 @@ import androidx.navigation.compose.rememberNavController
 import com.typolock.app.ui.components.BottomNavBar
 import com.typolock.app.ui.navigation.AppRoute
 import com.typolock.app.ui.profile.ProfileScreen
-import com.typolock.app.ui.tabs.HabitsTabScreen
 import com.typolock.app.ui.tabs.PlanTabScreen
 import com.typolock.app.ui.tabs.WriteTabScreen
 import com.typolock.designsystem.theme.TypoLockDarkTheme

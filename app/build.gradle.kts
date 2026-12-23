@@ -68,6 +68,8 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))
     implementation(project(":core:database"))
+    implementation(project(":core:platform"))
+    implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:focus"))
