@@ -15,9 +15,9 @@ public val Check: ImageVector = run {
     val vector = ImageVector.Builder("Check", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(20f, 6f, false),
-            PathNode.LineTo(9f, 17f, false),
-            PathNode.LineTo(4f, 12f, false),
+            PathNode.MoveTo(20f, 6f),
+            PathNode.LineTo(9f, 17f),
+            PathNode.LineTo(4f, 12f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

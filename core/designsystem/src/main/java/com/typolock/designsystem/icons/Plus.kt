@@ -15,8 +15,8 @@ public val Plus: ImageVector = run {
     val vector = ImageVector.Builder("Plus", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(5f, 12f, false),
-            PathNode.HorizontalLineTo(19f, false),
+            PathNode.MoveTo(5f, 12f),
+            PathNode.LineTo(19f, 12f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -27,8 +27,8 @@ public val Plus: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(12f, 5f, false),
-            PathNode.VerticalLineTo(19f, false),
+            PathNode.MoveTo(12f, 5f),
+            PathNode.LineTo(12f, 19f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

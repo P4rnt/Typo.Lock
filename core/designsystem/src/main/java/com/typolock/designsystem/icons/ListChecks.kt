@@ -15,8 +15,8 @@ public val ListChecks: ImageVector = run {
     val vector = ImageVector.Builder("ListChecks", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(13f, 5f, false),
-            PathNode.HorizontalLineTo(21f, false),
+            PathNode.MoveTo(13f, 5f),
+            PathNode.LineTo(21f, 5f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -27,8 +27,8 @@ public val ListChecks: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(13f, 12f, false),
-            PathNode.HorizontalLineTo(21f, false),
+            PathNode.MoveTo(13f, 12f),
+            PathNode.LineTo(21f, 12f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -39,8 +39,8 @@ public val ListChecks: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(13f, 19f, false),
-            PathNode.HorizontalLineTo(21f, false),
+            PathNode.MoveTo(13f, 19f),
+            PathNode.LineTo(21f, 19f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -51,9 +51,9 @@ public val ListChecks: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(3f, 17f, false),
-            PathNode.LineTo(5f, 19f, false),
-            PathNode.LineTo(9f, 15f, false),
+            PathNode.MoveTo(3f, 17f),
+            PathNode.LineTo(5f, 19f),
+            PathNode.LineTo(9f, 15f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -64,9 +64,9 @@ public val ListChecks: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(3f, 7f, false),
-            PathNode.LineTo(5f, 9f, false),
-            PathNode.LineTo(9f, 5f, false),
+            PathNode.MoveTo(3f, 7f),
+            PathNode.LineTo(5f, 9f),
+            PathNode.LineTo(9f, 5f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

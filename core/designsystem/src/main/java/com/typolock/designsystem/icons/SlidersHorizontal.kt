@@ -15,8 +15,8 @@ public val SlidersHorizontal: ImageVector = run {
     val vector = ImageVector.Builder("SlidersHorizontal", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(10f, 5f, false),
-            PathNode.HorizontalLineTo(3f, false),
+            PathNode.MoveTo(10f, 5f),
+            PathNode.LineTo(3f, 5f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -27,8 +27,8 @@ public val SlidersHorizontal: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(12f, 19f, false),
-            PathNode.HorizontalLineTo(3f, false),
+            PathNode.MoveTo(12f, 19f),
+            PathNode.LineTo(3f, 19f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -39,8 +39,8 @@ public val SlidersHorizontal: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(14f, 3f, false),
-            PathNode.VerticalLineTo(7f, false),
+            PathNode.MoveTo(14f, 3f),
+            PathNode.LineTo(14f, 7f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -51,8 +51,8 @@ public val SlidersHorizontal: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(16f, 17f, false),
-            PathNode.VerticalLineTo(21f, false),
+            PathNode.MoveTo(16f, 17f),
+            PathNode.LineTo(16f, 21f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -63,8 +63,8 @@ public val SlidersHorizontal: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(21f, 12f, false),
-            PathNode.HorizontalLineTo(12f, false),
+            PathNode.MoveTo(21f, 12f),
+            PathNode.LineTo(12f, 12f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -75,8 +75,8 @@ public val SlidersHorizontal: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(21f, 19f, false),
-            PathNode.HorizontalLineTo(16f, false),
+            PathNode.MoveTo(21f, 19f),
+            PathNode.LineTo(16f, 19f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -87,8 +87,8 @@ public val SlidersHorizontal: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(21f, 5f, false),
-            PathNode.HorizontalLineTo(14f, false),
+            PathNode.MoveTo(21f, 5f),
+            PathNode.LineTo(14f, 5f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -99,8 +99,8 @@ public val SlidersHorizontal: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(8f, 10f, false),
-            PathNode.VerticalLineTo(14f, false),
+            PathNode.MoveTo(8f, 10f),
+            PathNode.LineTo(8f, 14f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -111,8 +111,8 @@ public val SlidersHorizontal: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(8f, 12f, false),
-            PathNode.HorizontalLineTo(3f, false),
+            PathNode.MoveTo(8f, 12f),
+            PathNode.LineTo(3f, 12f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

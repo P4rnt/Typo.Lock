@@ -15,8 +15,8 @@ public val CalendarPlus: ImageVector = run {
     val vector = ImageVector.Builder("CalendarPlus", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(16f, 18f, false),
-            PathNode.HorizontalLineTo(22f, false),
+            PathNode.MoveTo(16f, 18f),
+            PathNode.LineTo(22f, 18f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -27,8 +27,8 @@ public val CalendarPlus: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(16f, 2f, false),
-            PathNode.VerticalLineTo(5f, false),
+            PathNode.MoveTo(16f, 2f),
+            PathNode.LineTo(16f, 5f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -39,8 +39,8 @@ public val CalendarPlus: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(19f, 15f, false),
-            PathNode.VerticalLineTo(21f, false),
+            PathNode.MoveTo(19f, 15f),
+            PathNode.LineTo(19f, 21f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -51,32 +51,32 @@ public val CalendarPlus: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(21f, 11.5f, false),
-            PathNode.VerticalLineTo(5f, false),
-            PathNode.LineTo(20.9499f, 4.555f, false),
-            PathNode.LineTo(20.8019f, 4.1322f, false),
-            PathNode.LineTo(20.5637f, 3.753f, false),
-            PathNode.LineTo(20.247f, 3.4363f, false),
-            PathNode.LineTo(19.8678f, 3.1981f, false),
-            PathNode.LineTo(19.445f, 3.0501f, false),
-            PathNode.LineTo(19f, 3f, false),
-            PathNode.HorizontalLineTo(5f, false),
-            PathNode.LineTo(4.555f, 3.0501f, false),
-            PathNode.LineTo(4.1322f, 3.1981f, false),
-            PathNode.LineTo(3.753f, 3.4363f, false),
-            PathNode.LineTo(3.4363f, 3.753f, false),
-            PathNode.LineTo(3.1981f, 4.1322f, false),
-            PathNode.LineTo(3.0501f, 4.555f, false),
-            PathNode.LineTo(3f, 5f, false),
-            PathNode.VerticalLineTo(19f, false),
-            PathNode.LineTo(3.0501f, 19.445f, false),
-            PathNode.LineTo(3.1981f, 19.8678f, false),
-            PathNode.LineTo(3.4363f, 20.247f, false),
-            PathNode.LineTo(3.753f, 20.5637f, false),
-            PathNode.LineTo(4.1322f, 20.8019f, false),
-            PathNode.LineTo(4.555f, 20.9499f, false),
-            PathNode.LineTo(5f, 21f, false),
-            PathNode.HorizontalLineTo(13.3f, false),
+            PathNode.MoveTo(21f, 11.5f),
+            PathNode.LineTo(21f, 5f),
+            PathNode.LineTo(20.9499f, 4.555f),
+            PathNode.LineTo(20.8019f, 4.1322f),
+            PathNode.LineTo(20.5637f, 3.753f),
+            PathNode.LineTo(20.247f, 3.4363f),
+            PathNode.LineTo(19.8678f, 3.1981f),
+            PathNode.LineTo(19.445f, 3.0501f),
+            PathNode.LineTo(19f, 3f),
+            PathNode.LineTo(5f, 3f),
+            PathNode.LineTo(4.555f, 3.0501f),
+            PathNode.LineTo(4.1322f, 3.1981f),
+            PathNode.LineTo(3.753f, 3.4363f),
+            PathNode.LineTo(3.4363f, 3.753f),
+            PathNode.LineTo(3.1981f, 4.1322f),
+            PathNode.LineTo(3.0501f, 4.555f),
+            PathNode.LineTo(3f, 5f),
+            PathNode.LineTo(3f, 19f),
+            PathNode.LineTo(3.0501f, 19.445f),
+            PathNode.LineTo(3.1981f, 19.8678f),
+            PathNode.LineTo(3.4363f, 20.247f),
+            PathNode.LineTo(3.753f, 20.5637f),
+            PathNode.LineTo(4.1322f, 20.8019f),
+            PathNode.LineTo(4.555f, 20.9499f),
+            PathNode.LineTo(5f, 21f),
+            PathNode.LineTo(13.3f, 21f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -87,8 +87,8 @@ public val CalendarPlus: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(3f, 9f, false),
-            PathNode.HorizontalLineTo(21f, false),
+            PathNode.MoveTo(3f, 9f),
+            PathNode.LineTo(21f, 9f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -99,8 +99,8 @@ public val CalendarPlus: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(8f, 2f, false),
-            PathNode.VerticalLineTo(5f, false),
+            PathNode.MoveTo(8f, 2f),
+            PathNode.LineTo(8f, 5f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

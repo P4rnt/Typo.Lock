@@ -10,6 +10,7 @@ import com.typolock.database.dao.HabitLogDao
 import com.typolock.database.dao.ModeDao
 import com.typolock.database.dao.NoteDao
 import com.typolock.database.dao.PlannerEventDao
+import com.typolock.database.dao.StreakFreezeDao
 import com.typolock.database.dao.TagDao
 import com.typolock.database.dao.TowerFloorDao
 import com.typolock.database.entity.AllowlistItem
@@ -48,7 +49,7 @@ import com.typolock.database.entity.TowerFloor
         StreakFreeze::class,
     ],
     version = 3,
-    exportSchema = false, // PROBE: diagnosing KSP MissingType
+    exportSchema = true,
 )
 abstract class TypoLockDatabase : RoomDatabase() {
     abstract fun modeDao(): ModeDao

@@ -15,9 +15,9 @@ public val ChevronDown: ImageVector = run {
     val vector = ImageVector.Builder("ChevronDown", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(6f, 9f, false),
-            PathNode.LineTo(12f, 15f, false),
-            PathNode.LineTo(18f, 9f, false),
+            PathNode.MoveTo(6f, 9f),
+            PathNode.LineTo(12f, 15f),
+            PathNode.LineTo(18f, 9f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

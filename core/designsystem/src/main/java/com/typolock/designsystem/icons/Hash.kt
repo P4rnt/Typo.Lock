@@ -15,8 +15,8 @@ public val Hash: ImageVector = run {
     val vector = ImageVector.Builder("Hash", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(4f, 9f, false),
-            PathNode.LineTo(20f, 9f, false),
+            PathNode.MoveTo(4f, 9f),
+            PathNode.LineTo(20f, 9f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -27,8 +27,8 @@ public val Hash: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(4f, 15f, false),
-            PathNode.LineTo(20f, 15f, false),
+            PathNode.MoveTo(4f, 15f),
+            PathNode.LineTo(20f, 15f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -39,8 +39,8 @@ public val Hash: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(10f, 3f, false),
-            PathNode.LineTo(8f, 21f, false),
+            PathNode.MoveTo(10f, 3f),
+            PathNode.LineTo(8f, 21f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -51,8 +51,8 @@ public val Hash: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(16f, 3f, false),
-            PathNode.LineTo(14f, 21f, false),
+            PathNode.MoveTo(16f, 3f),
+            PathNode.LineTo(14f, 21f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

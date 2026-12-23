@@ -15,9 +15,9 @@ public val CheckCheck: ImageVector = run {
     val vector = ImageVector.Builder("CheckCheck", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(18f, 6f, false),
-            PathNode.LineTo(7f, 17f, false),
-            PathNode.LineTo(2f, 12f, false),
+            PathNode.MoveTo(18f, 6f),
+            PathNode.LineTo(7f, 17f),
+            PathNode.LineTo(2f, 12f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -28,9 +28,9 @@ public val CheckCheck: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(22f, 10f, false),
-            PathNode.LineTo(14.5f, 17.5f, false),
-            PathNode.LineTo(13f, 16f, false),
+            PathNode.MoveTo(22f, 10f),
+            PathNode.LineTo(14.5f, 17.5f),
+            PathNode.LineTo(13f, 16f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

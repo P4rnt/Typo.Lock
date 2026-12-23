@@ -15,8 +15,8 @@ public val AudioLines: ImageVector = run {
     val vector = ImageVector.Builder("AudioLines", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(2f, 10f, false),
-            PathNode.VerticalLineTo(13f, false),
+            PathNode.MoveTo(2f, 10f),
+            PathNode.LineTo(2f, 13f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -27,8 +27,8 @@ public val AudioLines: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(6f, 6f, false),
-            PathNode.VerticalLineTo(17f, false),
+            PathNode.MoveTo(6f, 6f),
+            PathNode.LineTo(6f, 17f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -39,8 +39,8 @@ public val AudioLines: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(10f, 3f, false),
-            PathNode.VerticalLineTo(21f, false),
+            PathNode.MoveTo(10f, 3f),
+            PathNode.LineTo(10f, 21f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -51,8 +51,8 @@ public val AudioLines: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(14f, 8f, false),
-            PathNode.VerticalLineTo(15f, false),
+            PathNode.MoveTo(14f, 8f),
+            PathNode.LineTo(14f, 15f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -63,8 +63,8 @@ public val AudioLines: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(18f, 5f, false),
-            PathNode.VerticalLineTo(18f, false),
+            PathNode.MoveTo(18f, 5f),
+            PathNode.LineTo(18f, 18f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -75,8 +75,8 @@ public val AudioLines: ImageVector = run {
     )
     vector.addPath(
         pathData = listOf(
-            PathNode.MoveTo(22f, 10f, false),
-            PathNode.VerticalLineTo(13f, false),
+            PathNode.MoveTo(22f, 10f),
+            PathNode.LineTo(22f, 13f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
