@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phase 0 base theme: edge-to-edge dark, Carbon Ink splash background.
+         Phase 2 replaces this with the Android 12+ SplashScreen API theme
+         and the cinematic reveal. -->
+    <style name="Theme.TypoLock" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0E0E10</item>
+        <item name="android:statusBarColor">#0E0E10</item>
+        <item name="android:navigationBarColor">#0E0E10</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <!-- Android 12+ splash (ignored on older versions) -->
+        <item name="android:windowSplashScreenBackground">#0E0E10</item>
+    </style>
+
+    <!-- Launcher splash (Android 12+ SplashScreen API). The cinematic
+         reveal itself is a Compose overlay in SplashActivity. -->
+    <style name="Theme.TypoLock.Splash" parent="android:Theme.SplashScreen">
+        <item name="android:windowSplashScreenBackground">#0E0E10</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#141414</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+        <item name="android:statusBarColor">#0E0E10</item>
+        <item name="android:navigationBarColor">#0E0E10</item>
+    </style>
+</resources>

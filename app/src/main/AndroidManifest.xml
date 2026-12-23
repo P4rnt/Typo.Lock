@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Phase 0 placeholder: BOOT_COMPLETED receiver.
+         Disabled until Phase 6 wires session recovery + scheduled Auto-Block. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Phase 5: REJECT haptic on Suitcase limit (Haptics.reject). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Phase 6: session foreground service + reminders. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:name=".TypoLockApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TypoLock"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="31">
+
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.TypoLock.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.TypoLock"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Phase 6: full-screen lock, launched by the AccessibilityService. -->
+        <activity
+            android:name="com.typolock.feature.blocker.LockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.TypoLock" />
+
+        <!-- Phase 6: blocker engine. BIND_ACCESSIBILITY_SERVICE is the
+             system signature; users enable it via the prominent disclosure. -->
+        <service
+            android:name="com.typolock.platform.TypoLockAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibility_config"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- Phase 6: ongoing session notification. specialUse justified:
+             the timer must survive process death during an active lock. -->
+        <service
+            android:name="com.typolock.platform.SessionForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.special_use_fgs_type"
+                android:value="focus_session_timer" />
+        </service>
+
+        <!-- Phase 6: recovers a live session (restarts the notification)
+             after reboot; Auto-Block alarm rescheduling joins in Phase 8. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>

@@ -1,0 +1,181 @@
+package com.typolock.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.typolock.app.ui.components.BottomNavBar
+import com.typolock.app.ui.navigation.AppRoute
+import com.typolock.app.ui.profile.ProfileScreen
+import com.typolock.app.ui.tabs.HabitsTabScreen
+import com.typolock.app.ui.tabs.PlanTabScreen
+import com.typolock.app.ui.tabs.WriteTabScreen
+import com.typolock.designsystem.theme.TypoLockDarkTheme
+
+/**
+ * Phase 2 navigation shell host. 4 tabs + Profile detail.
+ * Tab switches use fade-through (180–220ms); Profile uses the same
+ * fade for now (shared-axis slide arrives with its Phase 10 content).
+ * Bottom nav hides on Profile; Active Lock / editor phases hide it too.
+ */
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            TypoLockDarkTheme {
+                val application = this@MainActivity.application as TypoLockApplication
+                val settings by application.settingsRepository.settings
+                    .collectAsStateWithLifecycle(initialValue = null)
+                when {
+                    settings == null -> {
+                        // Loading DataStore on first frames — stay dark, do not flash UI.
+                        androidx.compose.foundation.layout.Box(
+                            modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                        )
+                    }
+                    !settings.onboardingCompleted -> {
+                        val onboardingViewModel: com.typolock.feature.onboarding.OnboardingViewModel =
+                            androidx.lifecycle.viewmodel.compose.viewModel(
+                                factory = com.typolock.feature.onboarding.OnboardingViewModel.Factory(
+                                    application.settingsRepository,
+                                ),
+                            )
+                        com.typolock.feature.onboarding.OnboardingScreen(onboardingViewModel)
+                    }
+                    else -> TypoLockNavHost()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TypoLockNavHost() {
+    val navController: NavHostController = rememberNavController()
+    var selectedTab by remember { mutableStateOf<AppRoute>(AppRoute.Focus) }
+    var isProfileVisible by remember { mutableStateOf(false) }
+
+    fun selectTab(route: AppRoute) {
+        if (route == selectedTab) return
+        selectedTab = route
+        navController.navigate(route) {
+            popUpTo(AppRoute.Focus) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            if (!isProfileVisible) {
+                BottomNavBar(selected = selectedTab, onRouteSelected = ::selectTab)
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = AppRoute.Focus,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            composable<AppRoute.Focus>(
+                enterTransition = { fadeIn(animationSpec = tween(200)) },
+                exitTransition = { fadeOut(animationSpec = tween(200)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+            ) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val app = context.applicationContext as TypoLockApplication
+                val focusViewModel: com.typolock.feature.focus.FocusViewModel =
+                    androidx.lifecycle.viewmodel.compose.viewModel(
+                        factory = com.typolock.feature.focus.FocusViewModel.Factory(
+                            app.focusRepository,
+                            app.settingsRepository,
+                            app.sessionManager,
+                        ),
+                    )
+                com.typolock.feature.focus.FocusScreen(
+                    viewModel = focusViewModel,
+                    onProfileClick = {
+                        isProfileVisible = true
+                        navController.navigate(AppRoute.Profile)
+                    },
+                    onTowerClick = { /* Phase 10: Tower */ },
+                )
+            }
+            composable<AppRoute.Habits>(
+                enterTransition = { fadeIn(animationSpec = tween(200)) },
+                exitTransition = { fadeOut(animationSpec = tween(200)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+            ) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val app = context.applicationContext as TypoLockApplication
+                val habitsViewModel: com.typolock.feature.habits.HabitsViewModel =
+                    androidx.lifecycle.viewmodel.compose.viewModel(
+                    factory = com.typolock.feature.habits.HabitsViewModel.Factory(
+                        context.applicationContext,
+                        app.habitRepository,
+                    ),
+                    )
+                com.typolock.feature.habits.HabitsScreen(
+                    viewModel = habitsViewModel,
+                    onProfileClick = {
+                        isProfileVisible = true
+                        navController.navigate(AppRoute.Profile)
+                    },
+                )
+            }
+            composable<AppRoute.Plan>(
+                enterTransition = { fadeIn(animationSpec = tween(200)) },
+                exitTransition = { fadeOut(animationSpec = tween(200)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+            ) {
+                PlanTabScreen(onProfileClick = {
+                    isProfileVisible = true
+                    navController.navigate(AppRoute.Profile)
+                })
+            }
+            composable<AppRoute.Write>(
+                enterTransition = { fadeIn(animationSpec = tween(200)) },
+                exitTransition = { fadeOut(animationSpec = tween(200)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+            ) {
+                WriteTabScreen(onProfileClick = {
+                    isProfileVisible = true
+                    navController.navigate(AppRoute.Profile)
+                })
+            }
+            composable<AppRoute.Profile>(
+                enterTransition = { fadeIn(animationSpec = tween(200)) },
+                exitTransition = { fadeOut(animationSpec = tween(200)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+            ) {
+                androidx.compose.runtime.DisposableEffect(Unit) {
+                    onDispose { isProfileVisible = false }
+                }
+                ProfileScreen(onBack = { navController.popBackStack() })
+            }
+        }
+    }
+}

@@ -1,0 +1,13 @@
+package com.typolock.data.session
+
+import com.typolock.domain.repository.SettingsRepository
+
+/**
+ * Services feature Activities need from the Application — an interface
+ * so :feature modules never depend on :app. TypoLockApplication
+ * implements it; feature code casts `application` to this interface.
+ */
+interface AppServices {
+    val sessionManager: SessionManager
+    val settingsRepository: SettingsRepository
+}
