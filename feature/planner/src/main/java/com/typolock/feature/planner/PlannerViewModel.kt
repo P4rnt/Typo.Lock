@@ -162,15 +162,15 @@ class PlannerViewModel(
     companion object {
         val MonthFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM yyyy")
         val DayFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, d MMM")
+    }
 
-        class Factory(
-            private val plannerRepository: PlannerRepository,
-        ) : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                require(modelClass.isAssignableFrom(PlannerViewModel::class.java))
-                return PlannerViewModel(plannerRepository) as T
-            }
+    class Factory(
+        private val plannerRepository: PlannerRepository,
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            require(modelClass.isAssignableFrom(PlannerViewModel::class.java))
+            return PlannerViewModel(plannerRepository) as T
         }
     }
 }
