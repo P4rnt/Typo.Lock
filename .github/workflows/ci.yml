@@ -26,13 +26,27 @@ jobs:
         uses: gradle/actions/wrapper-validation@v4
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+        id: build
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee build.log
+          test -f build.log
 
       - name: Lint
+        if: success()
         run: ./gradlew :app:lintDebug --stacktrace
 
       - name: Unit tests
+        if: success()
         run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Upload debug APK (artifact)
         if: always()
