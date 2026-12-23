@@ -221,7 +221,7 @@ private fun MathPuzzle(
         )
         Spacer(modifier = Modifier.height(Spacing.md))
         Row(
-            verticalAlignment = Alignment.CenterHorizontally,
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             OutlinedTextField(

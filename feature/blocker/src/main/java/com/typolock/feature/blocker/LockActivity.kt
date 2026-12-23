@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsController
 import com.typolock.data.session.AppServices
 import com.typolock.designsystem.theme.TypoLockDarkTheme
 import com.typolock.platform.TypoLockAccessibilityService
@@ -42,7 +43,7 @@ class LockActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Immersive: hide system bars, reappear only as transient swipe.
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowCompat.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())
         }
 
@@ -53,9 +54,10 @@ class LockActivity : ComponentActivity() {
             TypoLockDarkTheme {
                 val state by viewModel.state.collectAsState()
                 val session = state.session
+                val summary = state.summary
                 when {
-                    state.summary != null -> SessionCompleteScreen(
-                        summary = state.summary,
+                    summary != null -> SessionCompleteScreen(
+                        summary = summary,
                         onWriteBrainDump = { finish() }, // Phase 9 editor
                         onBreak = { finish() },
                     )
@@ -90,11 +92,11 @@ class LockActivity : ComponentActivity() {
             }
         }
 
-        onBackPressedDispatcher.addCallback(this) {
+        onBackPressedDispatcher.addCallback(this, Runnable {
             // Back must not dismiss the lock. Friction Pause users have
             // "Back to focus" on screen; Active Lock users wait or use
             // the Parachute.
-        }
+        })
     }
 
     companion object {

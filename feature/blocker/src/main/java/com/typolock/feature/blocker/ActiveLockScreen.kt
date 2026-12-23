@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gesture.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -142,7 +141,6 @@ fun ActiveLockScreen(
                     fontWeight = FontWeight.W700,
                     fontSize = 46.sp,
                     color = OffWhite,
-                    fontFeatureSettings = "tnum",
                 )
                 Text(
                     text = "REMAINING · $percent%",
@@ -269,13 +267,19 @@ private fun ParachuteButton(
                 .size(72.dp)
                 .pointerInput(enabled) {
                     if (!enabled) return@pointerInput
-                    detectTapGestures(
-                        onPress = {
-                            holding = true
-                            tryAwaitRelease()
-                            holding = false
-                        },
-                    )
+                    awaitPointerEventScope {
+                        while (true) {
+                            var event = awaitPointerEvent()
+                            if (event.changes.any { it.pressed }) {
+                                holding = true
+                                // Hold until every pointer is released.
+                                while (event.changes.any { it.pressed }) {
+                                    event = awaitPointerEvent()
+                                }
+                                holding = false
+                            }
+                        }
+                    }
                 },
             contentAlignment = Alignment.Center,
         ) {
