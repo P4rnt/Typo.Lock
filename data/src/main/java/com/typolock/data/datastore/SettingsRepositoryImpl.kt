@@ -2,9 +2,11 @@ package com.typolock.data.datastore
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -74,7 +76,7 @@ class SettingsRepositoryImpl(
             parachutesPerMonth = prefs[KEY_PARACHUTES] ?: 2,
         )
 
-        private fun encode(prefs: Preferences, settings: Settings) {
+        private fun encode(prefs: MutablePreferences, settings: Settings) {
             prefs[KEY_THEME] = settings.themeMode.name
             prefs[KEY_SOUND_PACK] = settings.soundPack.name
             prefs[KEY_SOUND_ENABLED] = settings.soundEnabled

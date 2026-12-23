@@ -120,7 +120,7 @@ fun SessionPage(
                         com.typolock.designsystem.R.raw.sound_clack,
                     )
                     try {
-                        player.setDataSource(context, afd)
+                        player.setDataSource(afd)
                         player.prepare()
                         player.start()
                     } finally {
