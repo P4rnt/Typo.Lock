@@ -105,18 +105,11 @@ fun TypoPrimaryButton(
                     .fillMaxWidth()
                     .height(bottomStrip)
                     .clip(RoundedCornerShape(bottomEnd = Radii.card, bottomStart = Radii.card))
-                    .backgroundKeycap(),
+                    .background(KeycapShadow),
             )
         }
     }
 }
-
-private fun Modifier.backgroundKeycap() = this.then(
-    androidx.compose.foundation.layout.Box(
-        modifier = Modifier,
-        content = {},
-    ).let { it },
-)
 
 /**
  * Ghost / text button — secondary action, never the primary CTA.

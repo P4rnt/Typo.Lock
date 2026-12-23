@@ -166,6 +166,7 @@ fun HabitsScreen(
 private fun HeatmapCard(heatmap: List<HeatmapDay>) {
     var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
     val selectedDay = heatmap.firstOrNull { it.date == selectedDate }
+    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
     Column(modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.sm)) {
         Text(
             text = "CONSISTENCY · 12 WEEKS",
@@ -181,7 +182,6 @@ private fun HeatmapCard(heatmap: List<HeatmapDay>) {
         ) {
             val cellSize = 14.dp.toPx()
             val gap = 3.dp.toPx()
-            val isDark = androidx.compose.foundation.isSystemInDarkTheme()
             heatmap.forEachIndexed { index, day ->
                 val col = index / 7
                 val row = index % 7

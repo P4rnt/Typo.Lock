@@ -63,7 +63,7 @@ class TypoLockAccessibilityService : AccessibilityService() {
 
     private fun launchLock(packageName: String, strict: Boolean) {
         val intent = Intent().setComponent(
-            android.content.ComponentName(packageName, LockActivityClass),
+            android.content.ComponentName(this.packageName, LockActivityClass),
         ).apply {
             putExtra(EXTRA_PACKAGE_NAME, packageName)
             putExtra(EXTRA_STRICT, strict)
