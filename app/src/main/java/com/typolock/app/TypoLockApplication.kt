@@ -29,7 +29,7 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
             .build()
     }
 
-    val settingsRepository: SettingsRepository by lazy {
+    override val settingsRepository: SettingsRepository by lazy {
         SettingsRepositoryImpl(this)
     }
 
@@ -45,7 +45,7 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
         com.typolock.platform.SessionStore(this)
     }
 
-    val sessionManager: com.typolock.data.session.SessionManager by lazy {
+    override val sessionManager: com.typolock.data.session.SessionManager by lazy {
         com.typolock.data.session.SessionManager(this, database, sessionStore)
     }
 

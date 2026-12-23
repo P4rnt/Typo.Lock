@@ -42,14 +42,15 @@ class MainActivity : ComponentActivity() {
                 val application = this@MainActivity.application as TypoLockApplication
                 val settings by application.settingsRepository.settings
                     .collectAsStateWithLifecycle(initialValue = null)
+                val currentSettings = settings
                 when {
-                    settings == null -> {
+                    currentSettings == null -> {
                         // Loading DataStore on first frames — stay dark, do not flash UI.
                         androidx.compose.foundation.layout.Box(
                             modifier = androidx.compose.ui.Modifier.fillMaxSize(),
                         )
                     }
-                    !settings.onboardingCompleted -> {
+                    !currentSettings.onboardingCompleted -> {
                         val onboardingViewModel: com.typolock.feature.onboarding.OnboardingViewModel =
                             androidx.lifecycle.viewmodel.compose.viewModel(
                                 factory = com.typolock.feature.onboarding.OnboardingViewModel.Factory(
