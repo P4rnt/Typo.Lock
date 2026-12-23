@@ -40,11 +40,21 @@ jobs:
 
       - name: Unit tests
         if: success()
-        run: ./gradlew testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee tests.log
 
       - name: Surface build errors
         if: always()
         run: |
+          if [ -f tests.log ]; then
+            grep -nE "FAILED|What went wrong:|tests? failed" tests.log | head -30 | while IFS= read -r line; do
+              echo "::error::TEST: $line"
+            done || true
+            grep -rnE "<failure|<error" --include="TEST-*.xml" */build/test-results/ 2>/dev/null | head -20 | while IFS= read -r line; do
+              echo "::error::TEST-XML: $line"
+            done || true
+          fi
           if [ -f lint.log ]; then
             grep -nE "FAILED|Error:|Lint found|What went wrong:" lint.log | head -40 | while IFS= read -r line; do
               echo "::error::LINT: $line"
