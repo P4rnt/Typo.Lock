@@ -65,7 +65,7 @@ public val Map: ImageVector = run {
             PathNode.LineTo(9f, 3.2361f),
             PathNode.LineTo(9.4593f, 3.2895f),
             PathNode.LineTo(9.894f, 3.447f),
-            PathNode.Close(),
+            PathNode.LineTo(14.106f, 5.553f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

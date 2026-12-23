@@ -49,7 +49,7 @@ public val FileDown: ImageVector = run {
             PathNode.LineTo(18.8678f, 21.8019f),
             PathNode.LineTo(18.445f, 21.9499f),
             PathNode.LineTo(18f, 22f),
-            PathNode.Close(),
+            PathNode.LineTo(6f, 22f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

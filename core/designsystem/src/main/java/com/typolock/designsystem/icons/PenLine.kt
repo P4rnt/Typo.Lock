@@ -56,7 +56,7 @@ public val PenLine: ImageVector = run {
             PathNode.LineTo(6.997f, 20.658f),
             PathNode.LineTo(7.4425f, 20.4604f),
             PathNode.LineTo(7.827f, 20.161f),
-            PathNode.Close(),
+            PathNode.LineTo(21.174f, 6.812f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

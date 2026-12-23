@@ -109,7 +109,7 @@ public val Pin: ImageVector = run {
             PathNode.LineTo(8.901f, 6.5661f),
             PathNode.LineTo(8.9749f, 6.7775f),
             PathNode.LineTo(9f, 7f),
-            PathNode.Close(),
+            PathNode.LineTo(9f, 10.76f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

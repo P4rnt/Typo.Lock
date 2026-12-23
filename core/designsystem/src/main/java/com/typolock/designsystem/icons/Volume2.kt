@@ -62,7 +62,7 @@ public val Volume2: ImageVector = run {
             PathNode.LineTo(10.9235f, 19.6185f),
             PathNode.LineTo(10.9807f, 19.4628f),
             PathNode.LineTo(11f, 19.298f),
-            PathNode.Close(),
+            PathNode.LineTo(11f, 4.702f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

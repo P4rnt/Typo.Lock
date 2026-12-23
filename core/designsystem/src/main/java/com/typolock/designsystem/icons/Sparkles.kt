@@ -87,7 +87,7 @@ public val Sparkles: ImageVector = run {
             PathNode.LineTo(9.5738f, 9.2359f),
             PathNode.LineTo(9.8219f, 8.8276f),
             PathNode.LineTo(9.966f, 8.372f),
-            PathNode.Close(),
+            PathNode.LineTo(11.017f, 2.814f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

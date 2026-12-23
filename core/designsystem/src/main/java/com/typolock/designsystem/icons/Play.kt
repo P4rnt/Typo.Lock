@@ -44,7 +44,7 @@ public val Play: ImageVector = run {
             PathNode.LineTo(5.2135f, 19.8996f),
             PathNode.LineTo(5.054f, 19.4623f),
             PathNode.LineTo(5f, 19f),
-            PathNode.Close(),
+            PathNode.LineTo(5f, 5f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

@@ -128,7 +128,7 @@ public val NotebookPen: ImageVector = run {
             PathNode.LineTo(15.511f, 11.141f),
             PathNode.LineTo(15.9699f, 10.9418f),
             PathNode.LineTo(16.365f, 10.635f),
-            PathNode.Close(),
+            PathNode.LineTo(21.378f, 5.626f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

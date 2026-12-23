@@ -48,7 +48,6 @@ public val Calculator: ImageVector = run {
             PathNode.LineTo(5.1322f, 2.1981f),
             PathNode.LineTo(5.555f, 2.0501f),
             PathNode.LineTo(6f, 2f),
-            PathNode.Close(),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

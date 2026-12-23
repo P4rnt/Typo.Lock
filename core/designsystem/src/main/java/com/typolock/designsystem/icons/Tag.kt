@@ -45,7 +45,7 @@ public val Tag: ImageVector = run {
             PathNode.LineTo(21.9131f, 12.3746f),
             PathNode.LineTo(21.6727f, 11.7914f),
             PathNode.LineTo(21.29f, 11.29f),
-            PathNode.Close(),
+            PathNode.LineTo(12.586f, 2.586f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

@@ -48,7 +48,6 @@ public val Smartphone: ImageVector = run {
             PathNode.LineTo(7.1322f, 2.1981f),
             PathNode.LineTo(7.555f, 2.0501f),
             PathNode.LineTo(8f, 2f),
-            PathNode.Close(),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

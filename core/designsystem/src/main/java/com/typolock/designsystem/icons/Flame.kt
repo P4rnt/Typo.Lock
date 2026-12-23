@@ -47,7 +47,7 @@ public val Flame: ImageVector = run {
             PathNode.LineTo(10.7136f, 13.1618f),
             PathNode.LineTo(10.9274f, 12.5983f),
             PathNode.LineTo(11f, 12f),
-            PathNode.CurveTo(11f, 10f, 9.5f, 9f, 9.5f, 7f),
+            PathNode.CurveTo(11f, 10f, 9.5f, 9f, 9.5f, 7f, false),
             PathNode.QuadraticTo(9.5f, 5f, 12f, 3f, false),
         ),
         pathFillType = PathFillType.NonZero,

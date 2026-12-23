@@ -45,7 +45,7 @@ public val GraduationCap: ImageVector = run {
             PathNode.LineTo(12f, 15.0004f),
             PathNode.LineTo(12.4247f, 14.9547f),
             PathNode.LineTo(12.83f, 14.82f),
-            PathNode.Close(),
+            PathNode.LineTo(21.42f, 10.922f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

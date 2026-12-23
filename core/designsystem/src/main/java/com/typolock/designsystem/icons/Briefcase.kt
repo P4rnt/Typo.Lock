@@ -76,7 +76,6 @@ public val Briefcase: ImageVector = run {
             PathNode.LineTo(3.1322f, 6.1981f),
             PathNode.LineTo(3.555f, 6.0501f),
             PathNode.LineTo(4f, 6f),
-            PathNode.Close(),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

@@ -86,7 +86,6 @@ public val Mic: ImageVector = run {
             PathNode.LineTo(10.6983f, 2.2971f),
             PathNode.LineTo(11.3324f, 2.0752f),
             PathNode.LineTo(12f, 2f),
-            PathNode.Close(),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

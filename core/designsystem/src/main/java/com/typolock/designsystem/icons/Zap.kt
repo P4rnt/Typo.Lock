@@ -78,7 +78,7 @@ public val Zap: ImageVector = run {
             PathNode.LineTo(14.007f, 9.5686f),
             PathNode.LineTo(14.0049f, 9.4494f),
             PathNode.LineTo(14.031f, 9.333f),
-            PathNode.Close(),
+            PathNode.LineTo(15.914f, 4f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

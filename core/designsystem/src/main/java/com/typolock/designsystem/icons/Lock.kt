@@ -48,7 +48,6 @@ public val Lock: ImageVector = run {
             PathNode.LineTo(4.1322f, 11.1981f),
             PathNode.LineTo(4.555f, 11.0501f),
             PathNode.LineTo(5f, 11f),
-            PathNode.Close(),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

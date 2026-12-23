@@ -48,7 +48,6 @@ public val SquareCheck: ImageVector = run {
             PathNode.LineTo(4.1322f, 3.1981f),
             PathNode.LineTo(4.555f, 3.0501f),
             PathNode.LineTo(5f, 3f),
-            PathNode.Close(),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

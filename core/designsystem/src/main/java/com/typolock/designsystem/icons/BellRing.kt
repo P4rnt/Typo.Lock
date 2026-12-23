@@ -35,7 +35,7 @@ public val BellRing: ImageVector = run {
     vector.addPath(
         pathData = listOf(
             PathNode.MoveTo(22f, 8f),
-            PathNode.CurveTo(22f, 5.7f, 21.2f, 3.7f, 20f, 2f),
+            PathNode.CurveTo(22f, 5.7f, 21.2f, 3.7f, 20f, 2f, false),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -66,7 +66,7 @@ public val BellRing: ImageVector = run {
             PathNode.LineTo(20.9751f, 15.7768f),
             PathNode.LineTo(20.8866f, 15.5368f),
             PathNode.LineTo(20.74f, 15.327f),
-            PathNode.CurveTo(19.41f, 13.956f, 18f, 12.499f, 18f, 8f),
+            PathNode.CurveTo(19.41f, 13.956f, 18f, 12.499f, 18f, 8f, false),
             PathNode.LineTo(17.8257f, 6.5641f),
             PathNode.LineTo(17.3127f, 5.2117f),
             PathNode.LineTo(16.4911f, 4.0213f),
@@ -80,7 +80,7 @@ public val BellRing: ImageVector = run {
             PathNode.LineTo(6.6873f, 5.2117f),
             PathNode.LineTo(6.1743f, 6.5641f),
             PathNode.LineTo(6f, 8f),
-            PathNode.CurveTo(6f, 12.499f, 4.589f, 13.956f, 3.262f, 15.326f),
+            PathNode.CurveTo(6f, 12.499f, 4.589f, 13.956f, 3.262f, 15.326f, false),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
@@ -92,7 +92,7 @@ public val BellRing: ImageVector = run {
     vector.addPath(
         pathData = listOf(
             PathNode.MoveTo(4f, 2f),
-            PathNode.CurveTo(2.8f, 3.7f, 2f, 5.7f, 2f, 8f),
+            PathNode.CurveTo(2.8f, 3.7f, 2f, 5.7f, 2f, 8f, false),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,

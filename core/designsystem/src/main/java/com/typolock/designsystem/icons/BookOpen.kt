@@ -74,7 +74,7 @@ public val BookOpen: ImageVector = run {
             PathNode.LineTo(13.7639f, 19.5279f),
             PathNode.LineTo(14.8512f, 19.1338f),
             PathNode.LineTo(16f, 19f),
-            PathNode.Close(),
+            PathNode.LineTo(20.001f, 19f),
         ),
         pathFillType = PathFillType.NonZero,
         fill = null,
