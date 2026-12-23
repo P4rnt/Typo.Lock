@@ -5,6 +5,7 @@ import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -42,8 +43,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.typolock.designsystem.icons.CalendarDays
@@ -272,11 +276,12 @@ private fun AnimatedLogo(
 
 /** Wordmark letters stagger in, 40ms apart. The dot is always orange. */
 @Composable
-private fun WordmarkReveal(visible: Boolean, fontSize: sp) {
+private fun WordmarkReveal(visible: Boolean, fontSize: TextUnit) {
+    val density = LocalDensity.current
     Row {
         "TYPO·LOCK".forEachIndexed { index, char ->
             val alpha = remember { Animatable(0f) }
-            val offsetY = remember { Animatable(6.dp.toPx()) }
+            val offsetY = remember { Animatable(with(density) { 6.dp.toPx() }) }
             LaunchedEffect(visible) {
                 if (visible) {
                     delay(index * 40L)
@@ -292,8 +297,8 @@ private fun WordmarkReveal(visible: Boolean, fontSize: sp) {
                 letterSpacing = fontSize * 0.04f,
                 color = if (char == '·') SignalOrange else OffWhite,
                 modifier = Modifier
-                    .graphicsLayer { alpha = alpha.value }
-                    .offset { Offset(0f, offsetY.value) },
+                    .graphicsLayer { this.alpha = alpha.value }
+                    .offset { IntOffset(0, offsetY.value.toInt()) },
             )
         }
     }
