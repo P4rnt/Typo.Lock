@@ -8,4 +8,6 @@ kotlin {
 
 dependencies {
     implementation(libs.org.jetbrains.kotlinx.coroutines.core)
+
+    testImplementation(libs.junit)
 }
