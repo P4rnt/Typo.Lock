@@ -1,5 +1,6 @@
 package com.typolock.designsystem.theme
 
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -8,6 +9,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.unit.sp
+import com.typolock.designsystem.R
 
 /**
  * 4-font system (PLAN §1 / blueprint §07), all Google Fonts, bundled as TTFs:
@@ -20,10 +22,11 @@ import androidx.compose.ui.unit.sp
  * explicit weight variation settings so each weight renders truly, not
  * synthetically bolded.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 private fun variableFont(resId: Int, weight: FontWeight) = Font(
     resId = resId,
     weight = weight,
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight.value.toFloat())),
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
 val SpaceGrotesk = FontFamily(

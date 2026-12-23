@@ -53,6 +53,9 @@ jobs:
             grep -n -A15 "What went wrong:" build.log | head -40 | while IFS= read -r line; do
               echo "::error::WWG: $line"
             done
+            tail -60 build.log | while IFS= read -r line; do
+              echo "::error::TAIL: $line"
+            done
           fi
 
       - name: Upload build log
