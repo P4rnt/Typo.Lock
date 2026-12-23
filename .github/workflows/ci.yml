@@ -40,6 +40,15 @@ jobs:
         if: success()
         run: ./gradlew testDebugUnitTest --stacktrace
 
+      - name: Surface build errors
+        if: always()
+        run: |
+          if [ -f build.log ]; then
+            grep -nE "^e: |error:|FAILED|What went wrong|Unresolved reference|Caused by:" build.log | head -40 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
