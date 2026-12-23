@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31+) splash attrs. Kept in values-v31 so lint
+     does not flag them against minSdk 26; pre-31 devices use the
+     plain values/ definitions. -->
+<resources>
+    <style name="Theme.TypoLock" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0E0E10</item>
+        <item name="android:statusBarColor">#0E0E10</item>
+        <item name="android:navigationBarColor">#0E0E10</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">#0E0E10</item>
+    </style>
+
+    <style name="Theme.TypoLock.Splash" parent="Theme.SplashScreen">
+        <item name="android:windowSplashScreenBackground">#0E0E10</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#141414</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+        <item name="android:statusBarColor">#0E0E10</item>
+        <item name="android:navigationBarColor">#0E0E10</item>
+    </style>
+</resources>
