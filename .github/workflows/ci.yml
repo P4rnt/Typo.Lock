@@ -47,8 +47,8 @@ jobs:
             grep -nE "^e: |^> Task .*FAILED|What went wrong:|^error:|Caused by:" build.log | head -60 | while IFS= read -r line; do
               echo "::error::$line"
             done || true
-            grep -n -B2 -A2 "failed linking\|not found\|AAPT" build.log | head -50 | while IFS= read -r line; do
-              echo "::error::AAPT: $line"
+            grep -n -B40 "failed linking references" build.log | grep -E "error:|warning:" | head -20 | while IFS= read -r line; do
+              echo "::error::AAPT-ERR: $line"
             done || true
             grep -n -B8 -A8 "MissingType" build.log | head -60 | while IFS= read -r line; do
               echo "::error::KSP: $line"
