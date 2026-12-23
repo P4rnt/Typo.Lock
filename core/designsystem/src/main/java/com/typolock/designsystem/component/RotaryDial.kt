@@ -59,7 +59,6 @@ fun RotaryDial(
     val fraction = (snapped - DIAL_MIN_MINUTES).toFloat() / (DIAL_MAX_MINUTES - DIAL_MIN_MINUTES)
     val density = LocalDensity.current.density
     var center by remember { mutableStateOf(Offset.Zero) }
-    var previousAngle by remember { mutableStateOf<Float?>(null) }
 
     Box(
         modifier = modifier
@@ -67,11 +66,16 @@ fun RotaryDial(
             .semantics { contentDescription = "Duration $snapped minutes" }
             .onSizeChanged { center = Offset(it.width / 2f, it.height / 2f) }
             .pointerInput(snapped) {
-                detectDragGestures(
-                    onDragStart = { previousAngle = null },
-                    onDragEnd = { previousAngle = null },
-                    onDragCancel = { previousAngle = null },
-                    onDrag = { change, _ ->
+                awaitPointerEventScope {
+                    var previousAngle: Float? = null
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val pressed = event.changes.filter { it.pressed }
+                        if (pressed.isEmpty()) {
+                            previousAngle = null
+                            continue
+                        }
+                        val change = pressed.first()
                         val angle = atan2(change.position.y - center.y, change.position.x - center.x)
                         val prev = previousAngle
                         previousAngle = angle
@@ -88,8 +92,8 @@ fun RotaryDial(
                             }
                         }
                         change.consume()
-                    },
-                )
+                    }
+                }
             },
         contentAlignment = Alignment.Center,
     ) {

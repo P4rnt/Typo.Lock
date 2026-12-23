@@ -50,6 +50,9 @@ jobs:
             grep -n -B8 -A8 "MissingType" build.log | head -60 | while IFS= read -r line; do
               echo "::error::KSP: $line"
             done
+            grep -n -A15 "What went wrong:" build.log | head -40 | while IFS= read -r line; do
+              echo "::error::WWG: $line"
+            done
           fi
 
       - name: Upload build log
