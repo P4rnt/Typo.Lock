@@ -4,7 +4,6 @@ import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gesture.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.shadow
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -42,7 +41,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.typolock.designsystem.component.AppTopBar
 import com.typolock.designsystem.component.ContextPill
@@ -177,7 +178,7 @@ private fun HeatmapCard(heatmap: List<HeatmapDay>) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(7 * 17.dp)
+                .height(119.dp)
                 .semantics { contentDescription = "12 week habit heatmap" },
         ) {
             val cellSize = 14.dp.toPx()
@@ -280,36 +281,55 @@ private fun ReorderableHabitList(
                         streak = streaks[habit.id] ?: 0,
                         checked = todayLogIds.contains(habit.id),
                         modifier = Modifier
-                            .offset { Offset(0f, if (isDragging) dragOffsetPx else 0f) }
+                            .offset { IntOffset(0, if (isDragging) dragOffsetPx.toInt() else 0) }
                             .shadow(if (isDragging) 8.dp else 0.dp, RoundedCornerShape(16.dp))
                             .pointerInput(habit.id) {
-                                detectDragGesturesAfterLongPress(
-                                    onDragStart = { draggedIndex = index },
-                                    onDragEnd = {
+                                // Long-press drag reorder (manual, since
+                                // foundation.gesture is unavailable here).
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val downEvent = awaitPointerEvent()
+                                        val down = downEvent.changes.firstOrNull { it.pressed }
+                                            ?: continue
+                                        // Wait up to 400ms for release; if the
+                                        // pointer stays down, it's a long-press.
+                                        var released = false
+                                        withTimeoutOrNull(400) {
+                                            while (true) {
+                                                val e = awaitPointerEvent()
+                                                if (e.changes.none { it.pressed }) {
+                                                    released = true
+                                                    break
+                                                }
+                                            }
+                                        }
+                                        if (released) continue
+                                        draggedIndex = index
+                                        var lastY = down.position.y
+                                        while (true) {
+                                            val e = awaitPointerEvent()
+                                            val change = e.changes.firstOrNull { it.pressed }
+                                            if (change == null) break
+                                            dragOffsetPx += change.position.y - lastY
+                                            lastY = change.position.y
+                                            val current = draggedIndex ?: break
+                                            val shift = (dragOffsetPx / itemHeightPx).roundToInt()
+                                            if (shift != 0) {
+                                                val target = (current + shift).coerceIn(0, ordered.lastIndex)
+                                                if (target != current) {
+                                                    ordered = ordered.toMutableList().apply {
+                                                        add(target, removeAt(current))
+                                                    }
+                                                    draggedIndex = target
+                                                    dragOffsetPx -= shift * itemHeightPx
+                                                }
+                                            }
+                                        }
                                         draggedIndex = null
                                         dragOffsetPx = 0f
                                         onReordered(ordered)
-                                    },
-                                    onDragCancel = {
-                                        draggedIndex = null
-                                        dragOffsetPx = 0f
-                                    },
-                                    onDrag = { _, dragAmount ->
-                                        dragOffsetPx += dragAmount.y
-                                        val current = draggedIndex ?: return@detectDragGesturesAfterLongPress
-                                        val shift = (dragOffsetPx / itemHeightPx).roundToInt()
-                                        if (shift != 0) {
-                                            val target = (current + shift).coerceIn(0, ordered.lastIndex)
-                                            if (target != current) {
-                                                ordered = ordered.toMutableList().apply {
-                                                    add(target, removeAt(current))
-                                                }
-                                                draggedIndex = target
-                                                dragOffsetPx -= shift * itemHeightPx
-                                            }
-                                        }
-                                    },
-                                )
+                                    }
+                                }
                             },
                         onToggle = {
                             onToggle(habit)

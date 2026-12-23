@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -15,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsController
 import com.typolock.data.session.AppServices
 import com.typolock.designsystem.theme.TypoLockDarkTheme
 import com.typolock.platform.TypoLockAccessibilityService
@@ -43,7 +43,8 @@ class LockActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Immersive: hide system bars, reappear only as transient swipe.
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            // WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE (= 1)
+            systemBarsBehavior = 1
             hide(WindowInsetsCompat.Type.systemBars())
         }
 
@@ -92,11 +93,16 @@ class LockActivity : ComponentActivity() {
             }
         }
 
-        onBackPressedDispatcher.addCallback(this, Runnable {
-            // Back must not dismiss the lock. Friction Pause users have
-            // "Back to focus" on screen; Active Lock users wait or use
-            // the Parachute.
-        })
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    // Back must not dismiss the lock. Friction Pause users
+                    // have "Back to focus" on screen; Active Lock users
+                    // wait or use the Parachute.
+                }
+            },
+        )
     }
 
     companion object {
