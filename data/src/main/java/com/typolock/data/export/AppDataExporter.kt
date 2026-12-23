@@ -35,17 +35,17 @@ class AppDataExporter(
 
     override suspend fun exportJson(): String {
         val dto = AppDataDto(
-            modes = database.modeDao().getAll().map { ModeDto.fromEntity(it) },
-            habits = database.habitDao().getAll().map { HabitDto.fromEntity(it) },
-            habitLogs = database.habitLogDao().getAll().map { HabitLogDto.fromEntity(it) },
-            focusSessions = database.focusSessionDao().getAll().map { FocusSessionDto.fromEntity(it) },
-            blockRules = database.blockRuleDao().getAll().map { BlockRuleDto.fromEntity(it) },
-            allowlist = database.allowlistDao().getAll().map { AllowlistItemDto.fromEntity(it) },
-            plannerEvents = database.plannerEventDao().getAll().map { PlannerEventDto.fromEntity(it) },
-            notes = database.noteDao().getAll().map { NoteDto.fromEntity(it) },
-            tags = database.tagDao().getAll().map { TagDto.fromEntity(it) },
-            noteTags = database.tagDao().getAllNoteTags().map { NoteTagDto.fromEntity(it) },
-            towerFloors = database.towerFloorDao().getAll().map { TowerFloorDto.fromEntity(it) },
+            modes = database.modeDao().getAll().map { it.toDto() },
+            habits = database.habitDao().getAll().map { it.toDto() },
+            habitLogs = database.habitLogDao().getAll().map { it.toDto() },
+            focusSessions = database.focusSessionDao().getAll().map { it.toDto() },
+            blockRules = database.blockRuleDao().getAll().map { it.toDto() },
+            allowlist = database.allowlistDao().getAll().map { it.toDto() },
+            plannerEvents = database.plannerEventDao().getAll().map { it.toDto() },
+            notes = database.noteDao().getAll().map { it.toDto() },
+            tags = database.tagDao().getAll().map { it.toDto() },
+            noteTags = database.tagDao().getAllNoteTags().map { it.toDto() },
+            towerFloors = database.towerFloorDao().getAll().map { it.toDto() },
         )
         return json.encodeToString(dto)
     }
