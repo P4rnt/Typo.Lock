@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,25 +13,35 @@ import androidx.compose.ui.unit.dp
 
 public val Smartphone: ImageVector = run {
     val vector = ImageVector.Builder("Smartphone", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M 8,2 L 16,2 A 2,2 0 0 1 18,4 L 18,20 A 2,2 0 0 1 16,22 L 8,22 A 2,2 0 0 1 6,20 L 6,4 A 2,2 0 0 1 8,2 Z",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M12 18h.01",
+    ) {
+        moveTo(8f, 2f)
+        lineTo(16f, 2f)
+        arcTo(Rect(14f, 2f, 18f, 6f), -90f, 90f, forceMoveTo = true)
+        lineTo(18f, 20f)
+        arcTo(Rect(14f, 18f, 18f, 22f), 0f, 90f, forceMoveTo = true)
+        lineTo(8f, 22f)
+        arcTo(Rect(6f, 18f, 10f, 22f), 90f, 90f, forceMoveTo = true)
+        lineTo(6f, 4f)
+        arcTo(Rect(6f, 2f, 10f, 6f), 180f, 90f, forceMoveTo = true)
+        close()
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(12f, 18f)
+        relativeHorizontalLineTo(0.01f)
+    }
     vector.build()
 }

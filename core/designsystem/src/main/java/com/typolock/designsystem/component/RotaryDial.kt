@@ -76,7 +76,7 @@ fun RotaryDial(
                             continue
                         }
                         val change = pressed.first()
-                        val angle = atan2(change.position.y - center.y, change.position.x - center.x)
+                        val angle = atan2(change.position.y - center.y, change.position.x - center.x).toDouble()
                         val prev = previousAngle
                         previousAngle = angle
                         if (prev != null) {
@@ -136,7 +136,6 @@ fun RotaryDial(
                 fontWeight = androidx.compose.ui.text.font.FontWeight.W700,
                 fontSize = 48.sp,
                 lineHeight = 52.sp,
-                fontFeatureSettings = "tnum",
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(

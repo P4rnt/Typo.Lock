@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,45 +13,49 @@ import androidx.compose.ui.unit.dp
 
 public val Wifi: ImageVector = run {
     val vector = ImageVector.Builder("Wifi", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M12 20h.01",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M2 8.82a15 15 0 0 1 20 0",
+    ) {
+        moveTo(12f, 20f)
+        relativeHorizontalLineTo(0.01f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M5 12.859a10 10 0 0 1 14 0",
+    ) {
+        moveTo(2f, 8.82f)
+        arcTo(Rect(-3f, 5.0003f, 27f, 35.0003f), -131.81f, 83.6206f, forceMoveTo = true)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M8.5 16.429a5 5 0 0 1 7 0",
+    ) {
+        moveTo(5f, 12.859f)
+        arcTo(Rect(2f, 10.0004f, 22f, 30.0004f), -134.427f, 88.854f, forceMoveTo = true)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(8.5f, 16.429f)
+        arcTo(Rect(7f, 14.9997f, 17f, 24.9997f), -134.427f, 88.854f, forceMoveTo = true)
+    }
     vector.build()
 }

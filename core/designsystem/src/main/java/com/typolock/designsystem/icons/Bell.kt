@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,25 +13,32 @@ import androidx.compose.ui.unit.dp
 
 public val Bell: ImageVector = run {
     val vector = ImageVector.Builder("Bell", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M10.268 21a2 2 0 0 0 3.464 0",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+    ) {
+        moveTo(10.268f, 21f)
+        arcTo(Rect(10f, 17.9999f, 14f, 21.9999f), 149.997f, -119.994f, forceMoveTo = true)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(3.262f, 15.326f)
+        arcTo(Rect(3.0007f, 15f, 5.0007f, 17f), -137.623f, -132.335f, forceMoveTo = true)
+        relativeHorizontalLineTo(16f)
+        arcTo(Rect(19.0004f, 15f, 21.0004f, 17f), 90.0205f, -132.32f, forceMoveTo = true)
+        curveTo(19.41f, 13.956f, 18f, 12.499f, 18f, 8f)
+        arcTo(Rect(6f, 2f, 18f, 14f), 0f, -180f, forceMoveTo = true)
+        relativeCurveTo(0f, 4.499f, -1.411f, 5.956f, -2.738f, 7.326f)
+    }
     vector.build()
 }

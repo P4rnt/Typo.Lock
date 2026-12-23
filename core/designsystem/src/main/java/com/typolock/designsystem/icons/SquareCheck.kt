@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,25 +13,36 @@ import androidx.compose.ui.unit.dp
 
 public val SquareCheck: ImageVector = run {
     val vector = ImageVector.Builder("SquareCheck", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M 5,3 L 19,3 A 2,2 0 0 1 21,5 L 21,19 A 2,2 0 0 1 19,21 L 5,21 A 2,2 0 0 1 3,19 L 3,5 A 2,2 0 0 1 5,3 Z",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "m16 9-5.5 5.5L8 12",
+    ) {
+        moveTo(5f, 3f)
+        lineTo(19f, 3f)
+        arcTo(Rect(17f, 3f, 21f, 7f), -90f, 90f, forceMoveTo = true)
+        lineTo(21f, 19f)
+        arcTo(Rect(17f, 17f, 21f, 21f), 0f, 90f, forceMoveTo = true)
+        lineTo(5f, 21f)
+        arcTo(Rect(3f, 17f, 7f, 21f), 90f, 90f, forceMoveTo = true)
+        lineTo(3f, 5f)
+        arcTo(Rect(3f, 3f, 7f, 7f), 180f, 90f, forceMoveTo = true)
+        close()
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        relativeMoveTo(16f, 9f)
+        relativeLineTo(-5.5f, 5.5f)
+        lineTo(8f, 12f)
+    }
     vector.build()
 }

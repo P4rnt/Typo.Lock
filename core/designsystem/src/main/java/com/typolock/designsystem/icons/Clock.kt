@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,25 +13,29 @@ import androidx.compose.ui.unit.dp
 
 public val Clock: ImageVector = run {
     val vector = ImageVector.Builder("Clock", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M 2,12 A 10,10 0 1 1 22,12 A 10,10 0 1 1 2,12",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M12 6v6l4 2",
+    ) {
+        moveTo(2f, 12f)
+        arcTo(Rect(2f, 2f, 22f, 22f), 180f, 180f, forceMoveTo = true)
+        arcTo(Rect(2f, 2f, 22f, 22f), 0f, 180f, forceMoveTo = true)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(12f, 6f)
+        relativeVerticalLineTo(6f)
+        relativeLineTo(4f, 2f)
+    }
     vector.build()
 }

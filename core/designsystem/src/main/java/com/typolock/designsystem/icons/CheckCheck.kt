@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,25 +13,29 @@ import androidx.compose.ui.unit.dp
 
 public val CheckCheck: ImageVector = run {
     val vector = ImageVector.Builder("CheckCheck", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M18 6 7 17l-5-5",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "m22 10-7.5 7.5L13 16",
+    ) {
+        moveTo(18f, 6f)
+        lineTo(7f, 17f)
+        relativeLineTo(-5f, -5f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        relativeMoveTo(22f, 10f)
+        relativeLineTo(-7.5f, 7.5f)
+        lineTo(13f, 16f)
+    }
     vector.build()
 }

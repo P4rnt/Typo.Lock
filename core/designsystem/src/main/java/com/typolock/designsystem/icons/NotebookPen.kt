@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,65 +13,84 @@ import androidx.compose.ui.unit.dp
 
 public val NotebookPen: ImageVector = run {
     val vector = ImageVector.Builder("NotebookPen", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M2 6h4",
+    ) {
+        moveTo(13.4f, 2f)
+        horizontalLineTo(6f)
+        arcTo(Rect(4f, 2f, 8f, 6f), -90f, -90f, forceMoveTo = true)
+        relativeVerticalLineTo(16f)
+        arcTo(Rect(4f, 18f, 8f, 22f), 180f, -90f, forceMoveTo = true)
+        relativeHorizontalLineTo(12f)
+        arcTo(Rect(16f, 18f, 20f, 22f), 90f, -90f, forceMoveTo = true)
+        relativeVerticalLineTo(-7.4f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M2 10h4",
+    ) {
+        moveTo(2f, 6f)
+        relativeHorizontalLineTo(4f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M2 14h4",
+    ) {
+        moveTo(2f, 10f)
+        relativeHorizontalLineTo(4f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M2 18h4",
+    ) {
+        moveTo(2f, 14f)
+        relativeHorizontalLineTo(4f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z",
+    ) {
+        moveTo(2f, 18f)
+        relativeHorizontalLineTo(4f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(21.378f, 5.626f)
+        arcTo(Rect(17.7519f, 1.9999f, 22.0001f, 6.2481f), 45f, -180f, forceMoveTo = true)
+        relativeLineTo(-5.01f, 5.012f)
+        arcTo(Rect(12.7778f, 7.0486f, 16.7778f, 11.0486f), -134.984f, -28.7376f, forceMoveTo = true)
+        relativeLineTo(-0.837f, 2.87f)
+        arcTo(Rect(12.001f, 10.998f, 13.001f, 11.998f), -163.74f, -122.52f, forceMoveTo = true)
+        relativeLineTo(2.87f, -0.837f)
+        arcTo(Rect(12.9504f, 7.2212f, 16.9504f, 11.2212f), 73.7218f, -28.7376f, forceMoveTo = true)
+        close()
+    }
     vector.build()
 }

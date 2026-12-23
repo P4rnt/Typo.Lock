@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,35 +13,48 @@ import androidx.compose.ui.unit.dp
 
 public val Mic: ImageVector = run {
     val vector = ImageVector.Builder("Mic", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M12 19v3",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M19 10v2a7 7 0 0 1-14 0v-2",
+    ) {
+        moveTo(12f, 19f)
+        relativeVerticalLineTo(3f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M 12,2 L 12,2 A 3,3 0 0 1 15,5 L 15,12 A 3,3 0 0 1 12,15 L 12,15 A 3,3 0 0 1 9,12 L 9,5 A 3,3 0 0 1 12,2 Z",
+    ) {
+        moveTo(19f, 10f)
+        relativeVerticalLineTo(2f)
+        arcTo(Rect(5f, 5f, 19f, 19f), 0f, 180f, forceMoveTo = true)
+        relativeVerticalLineTo(-2f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(12f, 2f)
+        lineTo(12f, 2f)
+        arcTo(Rect(9f, 2f, 15f, 8f), -90f, 90f, forceMoveTo = true)
+        lineTo(15f, 12f)
+        arcTo(Rect(9f, 9f, 15f, 15f), 0f, 90f, forceMoveTo = true)
+        lineTo(12f, 15f)
+        arcTo(Rect(9f, 9f, 15f, 15f), 90f, 90f, forceMoveTo = true)
+        lineTo(9f, 5f)
+        arcTo(Rect(9f, 2f, 15f, 8f), 180f, 90f, forceMoveTo = true)
+        close()
+    }
     vector.build()
 }

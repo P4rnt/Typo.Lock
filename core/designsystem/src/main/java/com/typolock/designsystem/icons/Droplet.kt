@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,15 +13,21 @@ import androidx.compose.ui.unit.dp
 
 public val Droplet: ImageVector = run {
     val vector = ImageVector.Builder("Droplet", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(12f, 22f)
+        arcTo(Rect(5f, 8f, 19f, 22f), 90f, -90f, forceMoveTo = true)
+        relativeCurveTo(0f, -2f, -1f, -3.9f, -3f, -5.5f)
+        curveTo(-2f, -1.6f, -3.5f, -4f, -4f, -6.5f)
+        relativeCurveTo(-0.5f, 2.5f, -2f, 4.9f, -4f, 6.5f)
+        curveTo(6f, 11.1f, 5f, 13f, 5f, 15f)
+        arcTo(Rect(5f, 8f, 19f, 22f), 180f, -90f, forceMoveTo = true)
+    }
     vector.build()
 }

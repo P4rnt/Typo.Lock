@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,35 +13,41 @@ import androidx.compose.ui.unit.dp
 
 public val EllipsisVertical: ImageVector = run {
     val vector = ImageVector.Builder("EllipsisVertical", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M 11,12 A 1,1 0 1 1 13,12 A 1,1 0 1 1 11,12",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M 11,5 A 1,1 0 1 1 13,5 A 1,1 0 1 1 11,5",
+    ) {
+        moveTo(11f, 12f)
+        arcTo(Rect(11f, 11f, 13f, 13f), 180f, 180f, forceMoveTo = true)
+        arcTo(Rect(11f, 11f, 13f, 13f), 0f, 180f, forceMoveTo = true)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M 11,19 A 1,1 0 1 1 13,19 A 1,1 0 1 1 11,19",
+    ) {
+        moveTo(11f, 5f)
+        arcTo(Rect(11f, 4f, 13f, 6f), 180f, 180f, forceMoveTo = true)
+        arcTo(Rect(11f, 4f, 13f, 6f), 0f, 180f, forceMoveTo = true)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(11f, 19f)
+        arcTo(Rect(11f, 18f, 13f, 20f), 180f, 180f, forceMoveTo = true)
+        arcTo(Rect(11f, 18f, 13f, 20f), 0f, 180f, forceMoveTo = true)
+    }
     vector.build()
 }

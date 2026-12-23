@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,35 +13,41 @@ import androidx.compose.ui.unit.dp
 
 public val Wind: ImageVector = run {
     val vector = ImageVector.Builder("Wind", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M12.8 19.6A2 2 0 1 0 14 16H2",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M17.5 8a2.5 2.5 0 1 1 2 4H2",
+    ) {
+        moveTo(12.8f, 19.6f)
+        arcTo(Rect(12f, 16f, 16f, 20f), 126.87f, -216.87f, forceMoveTo = true)
+        horizontalLineTo(2f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M9.8 4.4A2 2 0 1 1 11 8H2",
+    ) {
+        moveTo(17.5f, 8f)
+        arcTo(Rect(17f, 7f, 22f, 12f), -143.13f, 233.13f, forceMoveTo = true)
+        horizontalLineTo(2f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(9.8f, 4.4f)
+        arcTo(Rect(9f, 4f, 13f, 8f), -126.87f, 216.87f, forceMoveTo = true)
+        horizontalLineTo(2f)
+    }
     vector.build()
 }

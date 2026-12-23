@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,65 +13,73 @@ import androidx.compose.ui.unit.dp
 
 public val LifeBuoy: ImageVector = run {
     val vector = ImageVector.Builder("LifeBuoy", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M 2,12 A 10,10 0 1 1 22,12 A 10,10 0 1 1 2,12",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "m4.93 4.93 4.24 4.24",
+    ) {
+        moveTo(2f, 12f)
+        arcTo(Rect(2f, 2f, 22f, 22f), 180f, 180f, forceMoveTo = true)
+        arcTo(Rect(2f, 2f, 22f, 22f), 0f, 180f, forceMoveTo = true)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "m14.83 9.17 4.24-4.24",
+    ) {
+        relativeMoveTo(4.93f, 4.93f)
+        relativeLineTo(4.24f, 4.24f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "m14.83 14.83 4.24 4.24",
+    ) {
+        relativeMoveTo(14.83f, 9.17f)
+        relativeLineTo(4.24f, -4.24f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "m9.17 14.83-4.24 4.24",
+    ) {
+        relativeMoveTo(14.83f, 14.83f)
+        relativeLineTo(4.24f, 4.24f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M 8,12 A 4,4 0 1 1 16,12 A 4,4 0 1 1 8,12",
+    ) {
+        relativeMoveTo(9.17f, 14.83f)
+        relativeLineTo(-4.24f, 4.24f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(8f, 12f)
+        arcTo(Rect(8f, 8f, 16f, 16f), 180f, 180f, forceMoveTo = true)
+        arcTo(Rect(8f, 8f, 16f, 16f), 0f, 180f, forceMoveTo = true)
+    }
     vector.build()
 }

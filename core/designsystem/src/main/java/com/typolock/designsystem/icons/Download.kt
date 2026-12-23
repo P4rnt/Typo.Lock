@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,35 +13,43 @@ import androidx.compose.ui.unit.dp
 
 public val Download: ImageVector = run {
     val vector = ImageVector.Builder("Download", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M12 15V3",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+    ) {
+        moveTo(12f, 15f)
+        verticalLineTo(3f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
-    vector.addPath(
-        pathData = "m7 10 5 5 5-5",
+    ) {
+        moveTo(21f, 15f)
+        relativeVerticalLineTo(4f)
+        arcTo(Rect(17f, 17f, 21f, 21f), 0f, 90f, forceMoveTo = true)
+        horizontalLineTo(5f)
+        arcTo(Rect(3f, 17f, 7f, 21f), 90f, 90f, forceMoveTo = true)
+        relativeVerticalLineTo(-4f)
+    }
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        relativeMoveTo(7f, 10f)
+        relativeLineTo(5f, 5f)
+        relativeLineTo(5f, -5f)
+    }
     vector.build()
 }

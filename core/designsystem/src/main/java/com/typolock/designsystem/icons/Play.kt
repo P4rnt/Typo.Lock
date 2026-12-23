@@ -1,5 +1,6 @@
 package com.typolock.designsystem.icons
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -12,15 +13,21 @@ import androidx.compose.ui.unit.dp
 
 public val Play: ImageVector = run {
     val vector = ImageVector.Builder("Play", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-    vector.addPath(
-        pathData = "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
+    vector.path(
         pathFillType = PathFillType.NonZero,
         fill = null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-        strokeMiterLimit = 4f,
-    )
+    ) {
+        moveTo(5f, 5f)
+        arcTo(Rect(5f, 2.9994f, 9f, 6.9994f), 179.983f, 120.282f, forceMoveTo = true)
+        relativeLineTo(11.997f, 6.998f)
+        arcTo(Rect(17.0012f, 9.9999f, 21.0012f, 13.9999f), -59.8754f, 119.651f, forceMoveTo = true)
+        relativeLineTo(-12f, 7f)
+        arcTo(Rect(5f, 17.0006f, 9f, 21.0006f), 59.735f, 120.282f, forceMoveTo = true)
+        close()
+    }
     vector.build()
 }
