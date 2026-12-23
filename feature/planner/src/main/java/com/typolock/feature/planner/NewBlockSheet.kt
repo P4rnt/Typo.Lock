@@ -19,9 +19,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberModalBottomSheetState
 
 import androidx.compose.runtime.Composable
@@ -105,8 +105,6 @@ fun NewBlockSheet(
     }
     var pickingStart by remember { mutableStateOf(false) }
     var pickingEnd by remember { mutableStateOf(false) }
-    val startPicker = androidx.compose.material3.rememberTimePickerState(initialHour = startHour, initialMinute = startMinute)
-    val endPicker = androidx.compose.material3.rememberTimePickerState(initialHour = endHour, initialMinute = endMinute)
 
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     val zone = ZoneId.systemDefault()
@@ -259,24 +257,86 @@ fun NewBlockSheet(
     }
 
     if (pickingStart) {
-        androidx.compose.ui.window.Dialog(onDismissRequest = { pickingStart = false }) {
-            TimePicker(state = startPicker)
-            TextButton(onClick = {
-                startHour = startPicker.hour
-                startMinute = startPicker.minute
+        TimeStepperDialog(
+            title = "Shuru",
+            hour = startHour,
+            minute = startMinute,
+            onDismiss = { pickingStart = false },
+            onConfirm = { h, m ->
+                startHour = h
+                startMinute = m
                 pickingStart = false
-            }) { Text("Theek hai") }
-        }
+            },
+        )
     }
     if (pickingEnd) {
-        androidx.compose.ui.window.Dialog(onDismissRequest = { pickingEnd = false }) {
-            TimePicker(state = endPicker)
-            TextButton(onClick = {
-                endHour = endPicker.hour
-                endMinute = endPicker.minute
+        TimeStepperDialog(
+            title = "Khatam",
+            hour = endHour,
+            minute = endMinute,
+            onDismiss = { pickingEnd = false },
+            onConfirm = { h, m ->
+                endHour = h
+                endMinute = m
                 pickingEnd = false
-            }) { Text("Theek hai") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun TimeStepperDialog(
+    title: String,
+    hour: Int,
+    minute: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (Int, Int) -> Unit,
+) {
+    var h by remember { mutableStateOf(hour) }
+    var m by remember { mutableStateOf(minute) }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = RoundedCornerShape(24.dp)) {
+            Column(
+                modifier = Modifier.padding(Spacing.xl),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(Spacing.lg))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                ) {
+                    StepperValue(
+                        value = h.toString().padStart(2, '0'),
+                        onMinus = { h = (h + 23) % 24 },
+                        onPlus = { h = (h + 1) % 24 },
+                    )
+                    Text(":", style = MaterialTheme.typography.headlineMedium)
+                    StepperValue(
+                        value = m.toString().padStart(2, '0'),
+                        onMinus = { m = ((m + 45) % 60) },
+                        onPlus = { m = ((m + 15) % 60) },
+                    )
+                }
+                Spacer(Modifier.height(Spacing.lg))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = onDismiss) { Text("Cancel") }
+                    TextButton(onClick = { onConfirm(h, m) }) { Text("Theek hai") }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun StepperValue(value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        TextButton(onClick = onPlus) { Text("+", style = MaterialTheme.typography.titleLarge) }
+        Text(value, style = MaterialTheme.typography.headlineLarge)
+        TextButton(onClick = onMinus) { Text("−", style = MaterialTheme.typography.titleLarge) }
     }
 }
 
