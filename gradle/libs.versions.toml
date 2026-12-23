@@ -3,6 +3,7 @@
 # bump to API 36 in Phase 13 (QA) once the local SDK is installed.
 agp = "8.11.1"
 kotlin = "2.1.20"
+ksp = "2.1.20-1.0.28"
 coreKtx = "1.16.0"
 appCompat = "1.7.1"
 activityCompose = "1.10.1"
