@@ -25,6 +25,10 @@ class OnboardingViewModelTest {
         override suspend fun update(transform: (Settings) -> Settings) {
             state.update(transform)
         }
+
+        override suspend fun resetAll() {
+            state.value = Settings()
+        }
     }
 
     @Before
