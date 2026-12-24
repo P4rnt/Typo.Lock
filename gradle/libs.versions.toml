@@ -17,6 +17,9 @@ datastore = "1.1.1"
 coroutines = "1.9.0"
 coroutinesTest = "1.9.0"
 glance = "1.1.1"
+# Phase 14: Supabase (cloud foundation) + Ktor engine.
+supabase = "3.1.0"
+ktor = "3.0.3"
 workManager = "2.10.1"
 junit = "4.13.2"
 compileSdk = "36"
@@ -46,6 +49,10 @@ androidx-datastore-preferences = { group = "androidx.datastore", name = "datasto
 org-jetbrains-kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 androidx-glance = { group = "androidx.glance", name = "glance", version.ref = "glance" }
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
+supabase-bom = { group = "io.github.jan-tennert.supabase-kt", name = "supabase-bom", version.ref = "supabase" }
+supabase-auth = { group = "io.github.jan-tennert.supabase-kt", name = "auth-kt" }
+supabase-postgrest = { group = "io.github.jan-tennert.supabase-kt", name = "postgrest-kt" }
+ktor-client-android = { group = "io.ktor", name = "ktor-client-android", version.ref = "ktor" }
 org-jetbrains-kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 org-jetbrains-kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }

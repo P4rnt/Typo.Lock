@@ -1,6 +1,8 @@
 package com.typolock.feature.focus
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,6 +59,25 @@ private val MODE_ICON_OPTIONS = listOf(
     "sparkles" to Sparkles,
 )
 
+/** Phase 14 exam-mode presets: JEE/NEET/UPSC rhythms (Pomodoro focus
+ *  blocks, long mock tests, night lock). Pure data — applied into the
+ *  mode form below. */
+private data class ExamPreset(
+    val name: String,
+    val iconKey: String,
+    val durationMinutes: Int,
+    val strict: Boolean,
+) {
+    companion object {
+        val all: List<ExamPreset> = listOf(
+            ExamPreset("JEE Sprint", "timer", 50, strict = true),
+            ExamPreset("NEET Mock", "book-open", 180, strict = true),
+            ExamPreset("UPSC Deep", "flame", 90, strict = true),
+            ExamPreset("Night Lock", "moon", 480, strict = true),
+        )
+    }
+}
+
 /** Add / edit a mode: name, icon, default duration, strict, friction type. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,6 +107,30 @@ fun ModeFormSheet(
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(modifier = Modifier.height(Spacing.lg))
+            // Phase 14: exam-mode presets — one tap fills the form below.
+            if (editing == null) {
+                Text(text = "EXAM PRESETS", style = MaterialTheme.typography.labelLarge)
+                Spacer(modifier = Modifier.height(Spacing.sm))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                ) {
+                    ExamPreset.all.forEach { preset ->
+                        TypoChip(
+                            label = "${preset.name} · ${preset.durationMinutes}m",
+                            selected = name == preset.name,
+                            onClick = {
+                                name = preset.name
+                                iconKey = preset.iconKey
+                                duration = preset.durationMinutes
+                                strict = preset.strict
+                                friction = "breathing"
+                            },
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(Spacing.lg))
+            }
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },

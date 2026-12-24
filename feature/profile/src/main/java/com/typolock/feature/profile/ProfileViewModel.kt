@@ -3,8 +3,12 @@ package com.typolock.feature.profile
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
 import com.typolock.data.profile.BackupExporter
+import com.typolock.domain.profile.InsightsCalculator
 import com.typolock.domain.profile.ProfileStats
 import com.typolock.domain.profile.TowerFloor
 import com.typolock.domain.repository.ProfileRepository
@@ -35,6 +39,16 @@ class ProfileViewModel(
 
     private val _state = MutableStateFlow(ProfileUiState())
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
+
+    /** Phase 14 insights snapshot (loaded on demand by InsightsScreen). */
+    var insights: InsightsCalculator.Insights? by mutableStateOf(null)
+        private set
+
+    fun refreshInsights() {
+        viewModelScope.launch {
+            insights = runCatching { profileRepository.insights() }.getOrNull()
+        }
+    }
 
     init {
         viewModelScope.launch {

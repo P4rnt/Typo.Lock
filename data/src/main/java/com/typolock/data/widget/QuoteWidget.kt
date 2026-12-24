@@ -36,8 +36,9 @@ class QuoteWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as AppServices
-        val palette = paletteFor(app.settingsRepository.settings.first().widgetStyle)
-        val quote = quoteForDay(LocalDate.now().dayOfYear)
+        val settings = app.settingsRepository.settings.first()
+        val palette = paletteFor(settings.widgetStyle)
+        val quote = quoteForDay(LocalDate.now().dayOfYear, settings.language)
         provideContent {
             QuoteWidgetContent(quote = quote, palette = palette)
         }

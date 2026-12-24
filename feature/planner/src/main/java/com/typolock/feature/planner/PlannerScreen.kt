@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +24,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -229,14 +233,41 @@ private fun DayTimeline(
                 message = "Ek time block banao — phone khud discipline rakhega.",
             )
         } else {
+            // Phase 14: live "now" line at its chronological slot when
+            // viewing today (refreshes every 30s while visible).
+            var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+            val isToday = state.selectedDate == LocalDate.now(zone)
+            LaunchedEffect(isToday) {
+                while (isToday) {
+                    nowMs = System.currentTimeMillis()
+                    kotlinx.coroutines.delay(30_000L)
+                }
+            }
+            val nowIndex = if (isToday) {
+                state.eventsForSelectedDay
+                    .indexOfFirst { it.startAt > nowMs }
+                    .let { if (it == -1) state.eventsForSelectedDay.size else it }
+            } else {
+                -1
+            }
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = Spacing.xl),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                items(state.eventsForSelectedDay) { event ->
+                itemsIndexed(state.eventsForSelectedDay, key = { _, event -> event.id }) { index, event ->
+                    if (isToday && index == nowIndex) {
+                        NowLine(nowMs = nowMs, zone = zone)
+                    }
                     EventBlock(event = event, zone = zone, onClick = { onOpenEdit(event) })
+                }
+                if (isToday && nowIndex == state.eventsForSelectedDay.size &&
+                    state.eventsForSelectedDay.isNotEmpty()
+                ) {
+                    item {
+                        NowLine(nowMs = nowMs, zone = zone)
+                    }
                 }
             }
         }
@@ -261,6 +292,39 @@ private fun DayTimeline(
                 )
             }
         }
+    }
+}
+
+/** Phase 14: current-time indicator row for today's timeline. */
+@Composable
+private fun NowLine(nowMs: Long, zone: ZoneId) {
+    val timeText = Instant.ofEpochMilli(nowMs).atZone(zone)
+        .format(DateTimeFormatter.ofPattern("HH:mm"))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(10.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(5.dp))
+                .background(SignalOrange),
+        )
+        Spacer(Modifier.width(Spacing.sm))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(2.dp)
+                .background(SignalOrange),
+        )
+        Spacer(Modifier.width(Spacing.sm))
+        Text(
+            text = timeText,
+            style = MaterialTheme.typography.labelMedium,
+            color = SignalOrange,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 

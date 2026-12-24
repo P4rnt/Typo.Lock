@@ -52,6 +52,7 @@ import com.typolock.data.profile.ShareCardRenderer
 import com.typolock.designsystem.component.BentoCard
 import com.typolock.designsystem.icons.ArrowLeft
 import com.typolock.designsystem.icons.Building
+import com.typolock.designsystem.icons.ChartColumn
 import com.typolock.designsystem.icons.Clock
 import com.typolock.designsystem.icons.Flame
 import com.typolock.designsystem.icons.LifeBuoy
@@ -91,6 +92,7 @@ fun ProfileScreen(
     val scope = rememberCoroutineScope()
 
     var showNameDialog by remember { mutableStateOf(false) }
+    var showInsights by remember { mutableStateOf(false) }
     var nameDraft by remember { mutableStateOf("") }
 
     val countAnim = remember { Animatable(0f) }
@@ -138,6 +140,11 @@ fun ProfileScreen(
         }
     }
 
+    if (showInsights) {
+        InsightsScreen(viewModel = viewModel, onBack = { showInsights = false })
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -158,6 +165,9 @@ fun ProfileScreen(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
+            IconButton(onClick = { showInsights = true }) {
+                Icon(ChartColumn, contentDescription = "Insights")
+            }
             IconButton(onClick = onOpenSettings) {
                 Icon(Settings, contentDescription = "Settings")
             }

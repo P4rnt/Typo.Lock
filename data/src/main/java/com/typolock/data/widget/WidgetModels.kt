@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.typolock.database.entity.Habit as HabitEntity
 import com.typolock.domain.habit.StreakCalculator
 import com.typolock.domain.model.WidgetStyle
+import com.typolock.domain.model.AppLanguage
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -97,8 +98,10 @@ fun buildHabitRows(
     )
 }
 
-/** Typewriter quotes for the 4×1 widget; rotates daily by day-of-year. */
-val widgetQuotes: List<String> = listOf(
+/** Typewriter quotes per language for the 4×1 widget (Phase 14:
+ *  the Language setting now picks the quote voice — EN quotes, the
+ *  original Hinglish set, or Hindi in Devanagari). */
+val widgetQuotesHinglish: List<String> = listOf(
     "Shabd hi asal taakat hai.",
     "Ek page roz — saal bhar mein ek kitaab.",
     "Phone door, dhyaan paas.",
@@ -111,5 +114,42 @@ val widgetQuotes: List<String> = listOf(
     "Der se aana bekaar hai — aana hi kaafi hai.",
 )
 
-fun quoteForDay(dayOfYear: Int): String =
-    widgetQuotes[((dayOfYear % widgetQuotes.size) + widgetQuotes.size) % widgetQuotes.size]
+val widgetQuotesEnglish: List<String> = listOf(
+    "Words are the real power.",
+    "One page a day — a book in a year.",
+    "Phone away, attention here.",
+    "Write, erase, write again.",
+    "Focus is a habit, not a mood.",
+    "Start small. Start daily.",
+    "Effort is invisible. Results are not.",
+    "Your words, your world.",
+    "A held moment is a written moment.",
+    "Late is useless — showing up is enough.",
+)
+
+val widgetQuotesHindi: List<String> = listOf(
+    "शब्द ही असली ताकत हैं।",
+    "रोज़ एक पन्ना — साल भर में एक किताब।",
+    "फ़ोन दूर, ध्यान पास।",
+    "लिखो, मिटाओ, फिर लिखो।",
+    "ध्यान एक आदत है, मूड नहीं।",
+    "छोटा शुरू करो, रोज़ शुरू करो।",
+    "मेहनत दिखती नहीं, नतीजा दिखता है।",
+    "अपने शब्द, अपनी दुनिया।",
+    "रुका हुआ पल, लिखा हुआ पल।",
+    "देर से आना बेकार है — आना ही काफ़ी है।",
+)
+
+fun quotesFor(language: AppLanguage): List<String> = when (language) {
+    AppLanguage.EN -> widgetQuotesEnglish
+    AppLanguage.HINGLISH -> widgetQuotesHinglish
+    AppLanguage.HINDI -> widgetQuotesHindi
+}
+
+/** Back-compat: the original daily Hinglish rotation. */
+fun quoteForDay(dayOfYear: Int): String = quoteForDay(dayOfYear, AppLanguage.HINGLISH)
+
+fun quoteForDay(dayOfYear: Int, language: AppLanguage): String {
+    val quotes = quotesFor(language)
+    return quotes[((dayOfYear % quotes.size) + quotes.size) % quotes.size]
+}

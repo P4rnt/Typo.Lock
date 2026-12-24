@@ -1,6 +1,7 @@
 package com.typolock.data.widget
 
 import com.typolock.database.entity.Habit as HabitEntity
+import com.typolock.domain.model.AppLanguage
 import com.typolock.domain.model.WidgetStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -82,11 +83,33 @@ class WidgetsTest {
     }
 
     @Test
+    fun quotesExistForEveryLanguage() {
+        for (language in AppLanguage.entries) {
+            val quotes = quotesFor(language)
+            assertTrue("$language quotes missing", quotes.isNotEmpty())
+            assertTrue("$language quotes blank", quotes.none { it.isBlank() })
+        }
+    }
+
+    @Test
+    fun quoteForDayPicksLanguageList() {
+        assertEquals(widgetQuotesEnglish[0], quoteForDay(0, AppLanguage.EN))
+        assertEquals(widgetQuotesEnglish[1], quoteForDay(1, AppLanguage.EN))
+        assertEquals(widgetQuotesHindi[0], quoteForDay(0, AppLanguage.HINDI))
+        assertEquals(
+            widgetQuotesHindi[0],
+            quoteForDay(widgetQuotesHindi.size, AppLanguage.HINDI),
+        )
+        // Back-compat overload stays Hinglish.
+        assertEquals(widgetQuotesHinglish[3], quoteForDay(3))
+    }
+
+    @Test
     fun quoteRotatesAndWraps() {
-        assertEquals(widgetQuotes[0], quoteForDay(0))
-        assertEquals(widgetQuotes[0], quoteForDay(widgetQuotes.size))
-        assertEquals(widgetQuotes[1], quoteForDay(1))
-        assertEquals(widgetQuotes[0], quoteForDay(-widgetQuotes.size))
-        assertTrue(widgetQuotes.size >= 8)
+        assertEquals(widgetQuotesHinglish[0], quoteForDay(0))
+        assertEquals(widgetQuotesHinglish[0], quoteForDay(widgetQuotesHinglish.size))
+        assertEquals(widgetQuotesHinglish[1], quoteForDay(1))
+        assertEquals(widgetQuotesHinglish[0], quoteForDay(-widgetQuotesHinglish.size))
+        assertTrue(widgetQuotesHinglish.size >= 8)
     }
 }

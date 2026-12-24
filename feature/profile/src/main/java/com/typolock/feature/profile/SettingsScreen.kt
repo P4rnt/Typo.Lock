@@ -1,6 +1,8 @@
 package com.typolock.feature.profile
 
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -68,13 +70,17 @@ import com.typolock.designsystem.theme.Radii
 import com.typolock.designsystem.theme.SignalOrange
 import com.typolock.designsystem.theme.Spacing
 import com.typolock.designsystem.theme.Wordmark
+import com.typolock.domain.export.ImportResult
+import com.typolock.domain.model.AppLanguage
 import com.typolock.domain.model.FrictionType
 import com.typolock.domain.model.SoundPack
 import com.typolock.domain.model.ThemeMode
 import com.typolock.domain.model.WidgetStyle
 import com.typolock.platform.PermissionIntents
 import com.typolock.platform.detectBatteryBrand
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -104,7 +110,32 @@ fun SettingsScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showHelpDialog by remember { mutableStateOf(false) }
     var showWidgetStyleDialog by remember { mutableStateOf(false) }
-    var showBatteryGuide by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showImportConfirm by remember { mutableStateOf(false) }
+    var pendingImportText by remember { mutableStateOf<String?>(null) }
+
+    // Phase 14: backup import — pick JSON, confirm destructive replace,
+    // then restore via ProfileRepository (FTS rebuild + reschedule inside).
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val text = runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)
+                            ?.bufferedReader()?.use { it.readText() }
+                    }
+                }.getOrNull()
+                if (text.isNullOrBlank()) {
+                    Toast.makeText(context, "File padh nahi paye", Toast.LENGTH_LONG).show()
+                } else {
+                    pendingImportText = text
+                    showImportConfirm = true
+                }
+            }
+        }
+    }    var showBatteryGuide by remember { mutableStateOf(false) }
 
     val detectedBrand = remember {
         detectBatteryBrand(Build.MANUFACTURER, Build.BRAND)
@@ -269,6 +300,14 @@ fun SettingsScreen(
                     trailing = { ChevronTrailing() },
                     onClick = { showWidgetStyleDialog = true },
                 )
+                RowDivider()
+                SettingRow(
+                    icon = Info,
+                    title = "Language",
+                    value = languageLabel(settings.language),
+                    trailing = { ChevronTrailing() },
+                    onClick = { showLanguageDialog = true },
+                )
             }
 
             // ── Privacy & Data ────────────────────────────────────────
@@ -308,6 +347,13 @@ fun SettingsScreen(
                             }
                         }
                     },
+                )
+                RowDivider()
+                SettingRow(
+                    icon = FileDown,
+                    title = "Import backup",
+                    value = "JSON backup se restore (replace)",
+                    onClick = { importLauncher.launch(arrayOf("application/json")) },
                 )
                 RowDivider()
                 SettingRow(
@@ -490,6 +536,20 @@ fun SettingsScreen(
         )
     }
 
+    if (showLanguageDialog) {
+        ChoiceDialog(
+            title = "Language",
+            options = AppLanguage.entries.map { lang ->
+                languageLabel(lang) to (settings.language == lang)
+            },
+            onPick = { index ->
+                viewModel.setLanguage(AppLanguage.entries[index])
+                showLanguageDialog = false
+            },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+
     if (showParachutesDialog) {
         AlertDialog(
             onDismissRequest = { showParachutesDialog = false },
@@ -578,6 +638,52 @@ fun SettingsScreen(
                 TextButton(onClick = { showPermissionsDialog = false }) {
                     Text("Band karo")
                 }
+            },
+        )
+    }
+
+    if (showImportConfirm) {
+        AlertDialog(
+            onDismissRequest = {
+                showImportConfirm = false
+                pendingImportText = null
+            },
+            title = { Text("Backup import karein?") },
+            text = {
+                Text(
+                    "Import current saara data REPLACE kar dega — " +
+                        "notes, habits, sessions, planner sab backup wala ho jayega. " +
+                        "Ye undo nahi hoga. Pehle chaaho to Export se current backup le lo.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showImportConfirm = false
+                        val text = pendingImportText
+                        pendingImportText = null
+                        if (text != null) {
+                            scope.launch {
+                                val result = viewModel.importBackup(text)
+                                val message = when (result) {
+                                    is ImportResult.Success ->
+                                        "Import ho gaya · ${result.recordCount} records restore"
+                                    is ImportResult.Failure ->
+                                        "Import fail: ${result.reason}"
+                                }
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
+                ) { Text("Import karo") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showImportConfirm = false
+                        pendingImportText = null
+                    },
+                ) { Text("Rehne do") }
             },
         )
     }
@@ -790,6 +896,12 @@ private fun ChoiceDialog(
 private fun frictionLabel(type: FrictionType): String = when (type) {
     FrictionType.BREATHING -> "Breathing"
     FrictionType.MATH -> "Math"
+}
+
+private fun languageLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.EN -> "English"
+    AppLanguage.HINGLISH -> "Hinglish"
+    AppLanguage.HINDI -> "Hindi (हिन्दी)"
 }
 
 private fun widgetStyleLabel(style: WidgetStyle): String = when (style) {

@@ -8,6 +8,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.typolock.data.profile.BackupExporter
+import com.typolock.domain.export.ImportResult
+import com.typolock.domain.model.AppLanguage
 import com.typolock.domain.model.FrictionType
 import com.typolock.domain.model.Settings
 import com.typolock.domain.model.SoundPack
@@ -68,6 +70,13 @@ class SettingsViewModel(
     fun setThemeMode(mode: ThemeMode) = update { it.copy(themeMode = mode) }
 
     fun setWidgetStyle(style: WidgetStyle) = update { it.copy(widgetStyle = style) }
+
+    fun setLanguage(language: AppLanguage) = update { it.copy(language = language) }
+
+    /** Phase 14: restore a JSON backup — REPLACES all current data.
+     *  Caller (Settings UI) must confirm destructive replace first. */
+    suspend fun importBackup(jsonText: String): ImportResult =
+        profileRepository.importJson(jsonText)
 
     fun setHaptics(enabled: Boolean) = update { it.copy(hapticsEnabled = enabled) }
 

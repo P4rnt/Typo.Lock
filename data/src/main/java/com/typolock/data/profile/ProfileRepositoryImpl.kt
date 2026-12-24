@@ -1,11 +1,17 @@
 package com.typolock.data.profile
 
+import android.content.Context
+import com.typolock.data.planner.PlannerRepositoryImpl
+import com.typolock.data.widget.WidgetUpdater
+import com.typolock.domain.export.ImportResult
+
 import com.typolock.data.export.AppDataExporter
 import com.typolock.data.seed.DatabaseSeeder
 import com.typolock.database.TypoLockDatabase
 import com.typolock.database.entity.FocusSession
 import com.typolock.domain.habit.StreakCalculator
 import com.typolock.domain.model.Settings
+import com.typolock.domain.profile.InsightsCalculator
 import com.typolock.domain.profile.LevelCalculator
 import com.typolock.domain.profile.ProfileStats
 import com.typolock.domain.profile.SessionMinutes
@@ -27,9 +33,12 @@ import java.time.LocalDate
  * (mirrors the Habits screen's streak computation).
  */
 class ProfileRepositoryImpl(
+    context: Context,
     private val database: TypoLockDatabase,
     private val settingsRepository: SettingsRepository,
 ) : ProfileRepository {
+
+    private val appContext: Context = context.applicationContext
 
     private val exporter = AppDataExporter(database)
 
@@ -123,6 +132,75 @@ class ProfileRepositoryImpl(
         }
 
     override suspend fun exportJson(): String = exporter.exportJson()
+
+    override suspend fun insights(): InsightsCalculator.Insights =
+        withContext(Dispatchers.IO) {
+            val modeNames = database.modeDao().getAll().associate { it.id to it.name }
+            val facts = database.focusSessionDao().getAll()
+                .filter { it.endedAt != null }
+                .map { row ->
+                    InsightsCalculator.SessionFact(
+                        startedAtEpochMs = row.startedAt,
+                        endedAtEpochMs = row.endedAt ?: row.startedAt,
+                        plannedMin = row.plannedMin,
+                        modeId = row.modeId,
+                        modeName = modeNames[row.modeId] ?: row.modeId,
+                        status = row.status,
+                        parachuteUsed = row.parachuteUsed,
+                    )
+                }
+            val today = LocalDate.now()
+            val windowStart = today.minusDays(6)
+            val activeHabits = database.habitDao().getActive()
+            val logs = database.habitLogDao().getAll()
+            var scheduled = 0
+            var completedCount = 0
+            for (habit in activeHabits) {
+                for (offset in 0L..6L) {
+                    val day = windowStart.plusDays(offset)
+                    if (StreakCalculator.isScheduledOn(habit.scheduleJson, day)) {
+                        scheduled++
+                    }
+                }
+            }
+            completedCount = logs.count { log ->
+                val day = runCatching { LocalDate.parse(log.localDate) }.getOrNull()
+                day != null && day >= windowStart && activeHabits.any { it.id == log.habitId }
+            }
+            val words = database.noteDao().getAll().sumOf { it.wordCount }
+            InsightsCalculator.compute(
+                sessions = facts,
+                habitCompletedLast7 = completedCount,
+                habitScheduledLast7 = scheduled,
+                wordsTyped = words,
+                today = today,
+            )
+        }
+
+    override suspend fun importJson(jsonText: String): ImportResult {
+        val result = exporter.importJson(jsonText)
+        if (result is ImportResult.Success) {
+            withContext(Dispatchers.IO) {
+                // Import writes notes directly, bypassing the FTS sync in
+                // NoteRepositoryImpl — rebuild the index from scratch.
+                val db = database.openHelper.writableDatabase
+                db.execSQL("DELETE FROM notes_fts")
+                for (note in database.noteDao().getAll()) {
+                    db.execSQL(
+                        "INSERT INTO notes_fts(rowid, title, body) VALUES (?, ?, ?)",
+                        arrayOf<Any?>(note.id, note.title, note.body),
+                    )
+                }
+                // Planner/mode data was replaced wholesale: re-arm alarms
+                // and refresh widgets so nothing points at stale rows.
+                runCatching {
+                    PlannerRepositoryImpl(appContext, database).rescheduleAutoBlocks()
+                }
+                WidgetUpdater.updateAll(appContext)
+            }
+        }
+        return result
+    }
 
     override suspend fun deleteEverything() {
         withContext(Dispatchers.IO) {

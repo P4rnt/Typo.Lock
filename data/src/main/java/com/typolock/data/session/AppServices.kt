@@ -1,6 +1,7 @@
 package com.typolock.data.session
 
 import com.typolock.database.TypoLockDatabase
+import io.github.jan-tennert.supabase.SupabaseClient
 import com.typolock.domain.repository.FocusRepository
 import com.typolock.domain.repository.HabitRepository
 import com.typolock.domain.repository.NoteRepository
@@ -22,4 +23,6 @@ interface AppServices {
     val profileRepository: ProfileRepository
     val habitRepository: HabitRepository
     val database: TypoLockDatabase
+    /** Phase 14 cloud foundation; null until SUPABASE_URL/KEY configured. */
+    val supabaseClient: SupabaseClient?
 }

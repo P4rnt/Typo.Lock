@@ -6,3 +6,7 @@
 # keystore.password=
 # keystore.alias=
 # keystore.alias.password=
+
+# Supabase cloud (Phase 14 foundation). Leave blank for fully-offline builds.
+# supabase.url=https://qvjdrusmsyozagileevx.supabase.co
+# supabase.anon.key=<publishable key from Supabase dashboard > API Keys>
