@@ -477,6 +477,30 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 ### PHASE 13 — QA, OEM Tests, Play Store Launch (Week 10)
 
+> ✅ **DONE (repo-side) (Phase 13)** — In-app OEM battery guide (Settings → Privacy & Data →
+> Battery & autostart guide: brand auto-detect Xiaomi/Realme/Oppo/Vivo/Samsung, Hinglish steps,
+> manufacturer-settings deep links with App-details fallback; `BatteryGuideTest`). Edge QA in code:
+> BlockerPolicy NEVER_BLOCK expanded (Samsung/Xiaomi/ColorOS/Vivo dialers, clock apps, plus
+> `.dialer/.incallui/.emergency./.telecom.` suffix rules — emergency/calls/alarms unblockable even
+> if blocklisted; policy + streak tests incl. DST/timezone/leap/year-boundary); permission-revoke
+> graceful fallback banner on Focus (ON_RESUME re-check, timer-only sessions still work, in-app
+> prominent disclosure before Accessibility intent); RotaryDial perf fix (stable Unit-keyed
+> pointerInput via rememberUpdatedState — was restarting per snap; trig precomputed) + TalkBack
+> adjustable semantics (progressBarRangeInfo + custom actions); heatmap colour-blind redundancy
+> (luminance ramp + level-2 ring + level-3 dot + numeric legend + spoken summary); 48dp targets
+> (chipHeight 32→48, notes pin/delete, profile edit, habit icon/day pickers, planner swatches).
+> API bump: compile/target 36. Release: R8+shrink ON with proguard rules; CI now also assembles
+> unsigned release every push; signed AAB via release.yml (tag vX.Y.Z → versionCode
+> major*10000+minor*100+patch, RELEASE_* secrets); keystore script + offline-backup docs.
+> Play pack in docs/play-store/: listing copy + 8-shot list + 30s video script, generated
+> feature-graphic.png (1024×500), Data Safety answers + reviewer notes, privacy policy (host via
+> GitHub Pages), QA/closed-testing checklists.
+> **Pending user-side (cannot be done in repo):** create keystore (scripts/) + add GitHub secrets;
+> host privacy policy + fill contact/website placeholders; capture 8 screenshots + record promo
+> video on a device; run the OEM matrix on real devices; enrol 20+ closed testers and soak.
+> Macrobenchmark module deferred to device availability — manual gfxinfo verification in qa.md.
+> CI green run 51511243314 (1580a3f).
+
 1. **OEM battery killers:** Xiaomi (HyperOS), Realme, Vivo, Oppo, Samsung — autostart + battery optimization guides (in-app guided screen).
 2. **Edge QA:** Restart ke baad scheduled Auto-Block survive (BOOT_COMPLETED); permission revoke par graceful fallback; calls/alarms/emergency dialer kabhi block nahi; timezone/date change par streak sahi; cold start < 1s; 120Hz par dial jank-free (Macrobenchmark); TalkBack labels, 200% font scale, 48dp targets, colour-blind heatmap.
 3. **Play Store:** Data Safety form, privacy policy page, Accessibility prominent disclosure (in-app + store video), closed testing track (required testers), store listing: 8 screenshots (paper aesthetic), 30-sec promo video, feature graphic.

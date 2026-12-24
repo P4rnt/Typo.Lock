@@ -16,7 +16,12 @@ Take back your brain. Type. Plan. Focus.
 - **Phase 5 — Focus Home + Dial + Suitcase + Modes:** ✅ Real Focus Home (mode chips, live rotary dial with snap haptics, computed "Ends · N apps blocked" header), shared app-picker bottom sheet (Suitcase max 5 with shake + REJECT haptic, uncapped Blocklist), Mode CRUD (add/edit/delete, per-mode strict + friction type, DB migration v1→v2), `FocusRepository` with seed + mode-scoped data, AllowlistRules unit tests.
 - **Phase 6 — Blocker Engine:** ✅ AccessibilityService (window-state only, `canRetrieveWindowContent=false`, 800ms debounce), pure `BlockerPolicy` decision logic with unit tests, crash-safe session store + `SessionManager` (Room record, tower floor, auto-habit tick), specialUse foreground service, Active Lock (AMOLED ring timer, suitcase dock, 3-sec Parachute hold, 2/month cap), Friction Pause (breathing circle / math puzzle, 5-min open passes), Session Complete screen, BOOT_COMPLETED recovery.
 - **Phase 7 — Habits + Heatmap + Streak:** ✅ Domain `Habit`/`HabitLog` + pure `StreakCalculator` (ISO-week, Monday start, pending-today + freeze rules, unit-tested), DB v3 `streak_freezes` (1 freeze/habit/week), `HabitRepository` + WorkManager daily reminders, S09 Habits screen (12-week tappable heatmap, swipe-to-check, long-press reorder), S10 Add/Edit sheet (icon/repeat/target/reminder/focus-link), Habit Detail (streak, today stepper, 30-day history, freeze, delete).
-- Next: **Phase 8** — Planner + Auto-Block.
+- **Phase 8 — Planner + Auto-Block:** ✅ day timeline, custom-sheet block editor, exact-alarm scheduling + WorkManager fallback, 2-min heads-up, boot reschedule.
+- **Phase 9 — Typewriter Notes:** ✅ Room+FTS notes, S13 list (search/tags/pin), S14 editor (sound packs, haptics, PDF/MD export).
+- **Phase 10 — Profile/Tower/Settings:** ✅ tower of floors, levels, stats, share card, JSON backup, full settings (theme now app-wide).
+- **Phase 11 — Home-screen Widgets:** ✅ 4 Glance widgets (Focus one-tap start, Habits tick-from-widget, Streak, Quote→note), Paper/Carbon/Orange styles.
+- **Phase 12 — Polish + Sound/Haptic System:** ✅ cross-pillar wiring (incl. brain-dump deep link), gated haptics/sounds with silent-mode mute, Motion timing tokens.
+- **Phase 13 — QA + Play Launch prep:** ✅ in-app OEM battery guide, expanded never-block emergency policy, dial perf + TalkBack, colour-blind heatmap, 48dp targets, API 36, R8 release CI + signed-AAB workflow, full Play listing/Data Safety/privacy docs in `docs/play-store/`. User-side remaining: keystore+secrets, screenshots/video, 20+ closed testers.
 
 ## Build
 
@@ -27,7 +32,7 @@ Take back your brain. Type. Plan. Focus.
 ./gradlew testDebugUnitTest
 ```
 
-App ID: `com.typolock.app` · minSdk 26 · targetSdk 35 (bump to API 36 in Phase 13 QA).
+App ID: `com.typolock.app` · minSdk 26 · targetSdk 36 (API 36 since Phase 13).
 
 ## Modules
 
