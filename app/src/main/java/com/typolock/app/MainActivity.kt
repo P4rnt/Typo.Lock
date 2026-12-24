@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,7 +66,7 @@ class MainActivity : ComponentActivity() {
                             )
                         com.typolock.feature.onboarding.OnboardingScreen(onboardingViewModel)
                     }
-                    else -> TypoLockNavHost()
+                    else -> TypoLockNavHost(openNoteId = intent.getLongExtra(EXTRA_OPEN_NOTE_ID, -1L))
                 }
             }
             if (useDark) {
@@ -78,12 +79,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun TypoLockNavHost() {
+private fun TypoLockNavHost(openNoteId: Long = -1L) {
     val navController: NavHostController = rememberNavController()
 
     // Phase 11: Quote widget deep link (tap = new note).
     LaunchedEffect(Unit) {
-        val noteId = intent.getLongExtra(EXTRA_OPEN_NOTE_ID, -1L)
+        val noteId = openNoteId
         if (noteId > 0L) {
             navController.navigate(AppRoute.NoteEditor(noteId)) {
                 launchSingleTop = true
