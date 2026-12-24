@@ -450,6 +450,21 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 ### PHASE 12 — Cross-Pillar Polish + Sound/Haptic System (Week 10)
 
+> ✅ **DONE (Phase 12)** — Cross-pillar verified + wired: Calendar→Auto-Block→session (AutoBlockHandler → SessionManager),
+> Session→Habit auto-tick (finalize COMPLETED inserts log), **Session end→brain dump now wired**
+> (LockActivity `openBrainDump()` creates blank note → EXTRA_OPEN_NOTE_ID deep link → editor; same path as Quote widget),
+> sab→Profile stats (ProfileRepositoryImpl). Haptics: meaningful moments only — dial snap (gated CLOCK_TICK),
+> habit check (HabitsViewModel: confirm on check / tick on uncheck), parachute hold (holdTick on press + CONFIRM on
+> complete), session end (SessionManager COMPLETED → confirm waveform). Haptics object now has global `enabled`
+> switch (synced from Settings in MainActivity) + respects system `HAPTIC_FEEDBACK_ENABLED`.
+> Sound: central `AppSoundPlayer` (platform) for sound_start/sound_chime — gated by soundEnabled (synced, default OFF)
+> + silent-ringer auto-mute (pure `shouldPlaySound` gate, also applied in typewriter editor). Motion audit:
+> `designsystem/theme/Motion.kt` tokens (buttonPress 120, tabFade 200, detail 300, sheet 290, lockReveal 350,
+> breathing 4000) applied to NavHost transitions, friction breathing loop, session-complete check-draw, and a new
+> 350ms ease-out fade reveal wrapping LockActivity content. Microcopy audit: no guilt/shame copy found
+> (warm Hinglish throughout — "Don't break Floor N", freeze/heal copy, calm blocked/paused lines).
+> Tests: `FeedbackGatesTest` (9 tests — sound/haptic gate matrix incl. settings-default-off). CI green run 51508366181 (6f28357).
+
 1. **Cross-pillar wiring verify:** Calendar → Auto-Block → session start; Session → Habit auto-tick; Session end → brain dump prompt; Sab → Profile stats.
 2. **Haptic rules:** Sirf meaningful moments — dial snap, habit check, parachute hold, session end. System haptic setting respect + global OFF switch.
 3. **Motion audit:** Saari transitions timing table (PDF Section 12) ke hisaab se — button press 100–160ms, tab fade 180–220ms, detail 300ms, sheet 280–300ms, lock reveal 350ms ease-out, breathing 4s/4s.
