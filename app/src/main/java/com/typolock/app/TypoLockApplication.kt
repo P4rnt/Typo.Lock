@@ -5,12 +5,14 @@ import androidx.room.Room
 import com.typolock.data.datastore.SettingsRepositoryImpl
 import com.typolock.data.focus.FocusRepositoryImpl
 import com.typolock.data.habit.HabitRepositoryImpl
+import com.typolock.data.notes.NoteRepositoryImpl
 import com.typolock.data.planner.PlannerRepositoryImpl
 import com.typolock.data.seed.DatabaseSeeder
 import com.typolock.database.ALL_MIGRATIONS
 import com.typolock.database.TypoLockDatabase
 import com.typolock.domain.repository.FocusRepository
 import com.typolock.domain.repository.HabitRepository
+import com.typolock.domain.repository.NoteRepository
 import com.typolock.domain.repository.PlannerRepository
 import com.typolock.domain.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +43,10 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
 
     override val plannerRepository: PlannerRepository by lazy {
         PlannerRepositoryImpl(this, database)
+    }
+
+    override val noteRepository: NoteRepository by lazy {
+        NoteRepositoryImpl(database)
     }
 
     val habitRepository: HabitRepository by lazy {

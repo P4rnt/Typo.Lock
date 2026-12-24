@@ -21,10 +21,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.typolock.app.ui.components.BottomNavBar
 import com.typolock.app.ui.navigation.AppRoute
 import com.typolock.app.ui.profile.ProfileScreen
-import com.typolock.app.ui.tabs.WriteTabScreen
 import com.typolock.designsystem.theme.TypoLockDarkTheme
 
 /**
@@ -171,10 +171,46 @@ private fun TypoLockNavHost() {
                 popEnterTransition = { fadeIn(animationSpec = tween(200)) },
                 popExitTransition = { fadeOut(animationSpec = tween(200)) },
             ) {
-                WriteTabScreen(onProfileClick = {
-                    isProfileVisible = true
-                    navController.navigate(AppRoute.Profile)
-                })
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val app = context.applicationContext as TypoLockApplication
+                val notesViewModel: com.typolock.feature.notes.NotesViewModel =
+                    androidx.lifecycle.viewmodel.compose.viewModel(
+                    factory = com.typolock.feature.notes.NotesViewModel.Factory(
+                        app.noteRepository,
+                    ),
+                    )
+                com.typolock.feature.notes.NotesListScreen(
+                    viewModel = notesViewModel,
+                    onOpenEditor = { noteId ->
+                        navController.navigate(AppRoute.NoteEditor(noteId))
+                    },
+                    onProfileClick = {
+                        isProfileVisible = true
+                        navController.navigate(AppRoute.Profile)
+                    },
+                )
+            }
+            composable<AppRoute.NoteEditor>(
+                enterTransition = { fadeIn(animationSpec = tween(300)) },
+                exitTransition = { fadeOut(animationSpec = tween(200)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(300)) },
+                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+            ) { entry ->
+                val args = entry.toRoute<AppRoute.NoteEditor>()
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val app = context.applicationContext as TypoLockApplication
+                val editorViewModel: com.typolock.feature.notes.EditorViewModel =
+                    androidx.lifecycle.viewmodel.compose.viewModel(
+                    factory = com.typolock.feature.notes.EditorViewModel.Factory(
+                        app.noteRepository,
+                        app.settingsRepository,
+                        args.noteId,
+                    ),
+                    )
+                com.typolock.feature.notes.TypewriterEditorScreen(
+                    viewModel = editorViewModel,
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable<AppRoute.Profile>(
                 enterTransition = { fadeIn(animationSpec = tween(200)) },

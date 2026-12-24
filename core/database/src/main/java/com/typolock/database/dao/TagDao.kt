@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.typolock.database.entity.Note
 import com.typolock.database.entity.NoteTag
 import com.typolock.database.entity.Tag
 import kotlinx.coroutines.flow.Flow
@@ -36,4 +37,10 @@ interface TagDao {
 
     @Query("DELETE FROM tags")
     suspend fun clearTags()
+
+    @Query("SELECT n.* FROM notes n INNER JOIN note_tags nt ON nt.noteId = n.id WHERE nt.tagId = :tagId ORDER BY n.pinned DESC, n.updatedAt DESC")
+    fun observeNotesForTag(tagId: String): Flow<List<Note>>
+
+    @Query("DELETE FROM note_tags WHERE noteId = :noteId")
+    suspend fun deleteAllForNote(noteId: Long)
 }

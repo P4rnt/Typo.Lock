@@ -14,6 +14,15 @@ object Haptics {
 
     /** Reject primitive (e.g. Suitcase limit) — falls back to a short buzz. */
     fun reject(context: Context) {
+        vibrateOneShot(context, 40)
+    }
+
+    /** Tiny keypress tick for the typewriter editor (8ms; caller throttles). */
+    fun tick(context: Context, durationMs: Long = 8) {
+        vibrateOneShot(context, durationMs)
+    }
+
+    private fun vibrateOneShot(context: Context, durationMs: Long) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.VIBRATE)
             != PackageManager.PERMISSION_GRANTED
         ) return
@@ -23,15 +32,15 @@ object Haptics {
         } else {
             @Suppress("DEPRECATION") context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         } ?: return
-        // Short reject buzz (40ms). VibrationEffect primitives differ
-        // across OEM SDK builds, so keep this to the universal one-shot.
+        // VibrationEffect primitives differ across OEM SDK builds, so keep
+        // this to the universal one-shot.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             vibrator.vibrate(
-                VibrationEffect.createOneShot(40, VibrationEffect.DEFAULT_AMPLITUDE),
+                VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE),
             )
         } else {
             @Suppress("DEPRECATION")
-            vibrator.vibrate(40)
+            vibrator.vibrate(durationMs)
         }
     }
 }
