@@ -24,4 +24,6 @@ data class Settings(
     val defaultDurationMin: Int = 45,
     val defaultModeId: String = "study",
     val parachutesPerMonth: Int = 2,
+    /** Display name on the Profile (S15); blank shows a placeholder identity. */
+    val userName: String = "",
 )

@@ -9,4 +9,7 @@ interface SettingsRepository {
 
     /** Atomic read-modify-write against the current stored value. */
     suspend fun update(transform: (Settings) -> Settings)
+
+    /** Clears every stored preference (Settings → Delete everything). */
+    suspend fun resetAll()
 }

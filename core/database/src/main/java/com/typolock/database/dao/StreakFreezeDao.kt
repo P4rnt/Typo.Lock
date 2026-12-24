@@ -15,4 +15,7 @@ interface StreakFreezeDao {
 
     @Query("SELECT COUNT(*) FROM streak_freezes WHERE habitId = :habitId AND weekStart = :weekStart")
     suspend fun countForWeek(habitId: Long, weekStart: String): Int
+
+    @Query("DELETE FROM streak_freezes")
+    suspend fun clearAll()
 }

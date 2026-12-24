@@ -47,6 +47,10 @@ class SettingsRepositoryImpl(
         }
     }
 
+    override suspend fun resetAll() {
+        dataStore.edit { it.clear() }
+    }
+
     private companion object {
         private val KEY_THEME = stringPreferencesKey("theme_mode")
         private val KEY_SOUND_PACK = stringPreferencesKey("sound_pack")
@@ -60,6 +64,7 @@ class SettingsRepositoryImpl(
         private val KEY_PARACHUTES = intPreferencesKey("parachutes_per_month")
         private val KEY_DEFAULT_DURATION = intPreferencesKey("default_duration_min")
         private val KEY_DEFAULT_MODE = stringPreferencesKey("default_mode_id")
+        private val KEY_USER_NAME = stringPreferencesKey("user_name")
 
         private fun decode(prefs: Preferences): Settings = Settings(
             themeMode = prefs[KEY_THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
@@ -74,6 +79,7 @@ class SettingsRepositoryImpl(
             defaultDurationMin = prefs[KEY_DEFAULT_DURATION] ?: 45,
             defaultModeId = prefs[KEY_DEFAULT_MODE] ?: "study",
             parachutesPerMonth = prefs[KEY_PARACHUTES] ?: 2,
+            userName = prefs[KEY_USER_NAME] ?: "",
         )
 
         private fun encode(prefs: MutablePreferences, settings: Settings) {
@@ -89,6 +95,7 @@ class SettingsRepositoryImpl(
             prefs[KEY_PARACHUTES] = settings.parachutesPerMonth
             prefs[KEY_DEFAULT_DURATION] = settings.defaultDurationMin
             prefs[KEY_DEFAULT_MODE] = settings.defaultModeId
+            prefs[KEY_USER_NAME] = settings.userName
         }
     }
 }

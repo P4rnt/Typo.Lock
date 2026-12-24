@@ -77,6 +77,7 @@ dependencies {
     implementation(project(":feature:habits"))
     implementation(project(":feature:planner"))
     implementation(project(":feature:notes"))
+    implementation(project(":feature:profile"))
 
     implementation(libs.org.jetbrains.kotlinx.coroutines.android)
     implementation(libs.androidx.room.runtime)

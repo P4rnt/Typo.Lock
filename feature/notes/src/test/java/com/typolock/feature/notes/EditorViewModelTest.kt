@@ -143,5 +143,7 @@ class EditorViewModelTest {
         override suspend fun update(transform: (Settings) -> Settings) {
             backing.value = transform(backing.value)
         }
+
+        override suspend fun resetAll() = Unit
     }
 }

@@ -24,8 +24,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.typolock.app.ui.components.BottomNavBar
 import com.typolock.app.ui.navigation.AppRoute
-import com.typolock.app.ui.profile.ProfileScreen
 import com.typolock.designsystem.theme.TypoLockDarkTheme
+import com.typolock.designsystem.theme.TypoLockLightTheme
 
 /**
  * Phase 2 navigation shell host. 4 tabs + Profile detail.
@@ -38,11 +38,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            TypoLockDarkTheme {
-                val application = this@MainActivity.application as TypoLockApplication
-                val settings by application.settingsRepository.settings
-                    .collectAsStateWithLifecycle(initialValue = null)
-                val currentSettings = settings
+            val application = this@MainActivity.application as TypoLockApplication
+            val settings by application.settingsRepository.settings
+                .collectAsStateWithLifecycle(initialValue = null)
+            val currentSettings = settings
+            val useDark = when (currentSettings?.themeMode) {
+                com.typolock.domain.model.ThemeMode.LIGHT -> false
+                com.typolock.domain.model.ThemeMode.DARK -> true
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            val themedContent: @Composable () -> Unit = {
                 when {
                     currentSettings == null -> {
                         // Loading DataStore on first frames — stay dark, do not flash UI.
@@ -61,6 +66,11 @@ class MainActivity : ComponentActivity() {
                     }
                     else -> TypoLockNavHost()
                 }
+            }
+            if (useDark) {
+                TypoLockDarkTheme(content = themedContent)
+            } else {
+                TypoLockLightTheme(content = themedContent)
             }
         }
     }
@@ -219,9 +229,52 @@ private fun TypoLockNavHost() {
                 popExitTransition = { fadeOut(animationSpec = tween(200)) },
             ) {
                 androidx.compose.runtime.DisposableEffect(Unit) {
+                    isProfileVisible = true
                     onDispose { isProfileVisible = false }
                 }
-                ProfileScreen(onBack = { navController.popBackStack() })
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val app = context.applicationContext as TypoLockApplication
+                val profileViewModel: com.typolock.feature.profile.ProfileViewModel =
+                    androidx.lifecycle.viewmodel.compose.viewModel(
+                    factory = com.typolock.feature.profile.ProfileViewModel.Factory(
+                        context,
+                        app.profileRepository,
+                        app.settingsRepository,
+                    ),
+                    )
+                com.typolock.feature.profile.ProfileScreen(
+                    viewModel = profileViewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenSettings = {
+                        isProfileVisible = true
+                        navController.navigate(AppRoute.Settings)
+                    },
+                )
+            }
+            composable<AppRoute.Settings>(
+                enterTransition = { fadeIn(animationSpec = tween(200)) },
+                exitTransition = { fadeOut(animationSpec = tween(200)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+            ) {
+                androidx.compose.runtime.DisposableEffect(Unit) {
+                    isProfileVisible = true
+                    onDispose { isProfileVisible = false }
+                }
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val app = context.applicationContext as TypoLockApplication
+                val settingsViewModel: com.typolock.feature.profile.SettingsViewModel =
+                    androidx.lifecycle.viewmodel.compose.viewModel(
+                    factory = com.typolock.feature.profile.SettingsViewModel.Factory(
+                        context,
+                        app.settingsRepository,
+                        app.profileRepository,
+                    ),
+                    )
+                com.typolock.feature.profile.SettingsScreen(
+                    viewModel = settingsViewModel,
+                    onBack = { navController.popBackStack() },
+                )
             }
         }
     }

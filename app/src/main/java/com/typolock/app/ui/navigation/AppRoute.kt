@@ -26,6 +26,10 @@ sealed interface AppRoute {
     @Serializable
     data object Profile : AppRoute
 
+    /** Settings (S16) — pushed from Profile, hides bottom nav. */
+    @Serializable
+    data object Settings : AppRoute
+
     /** Typewriter editor for one note (Phase 9) — pushed from Write, hides bottom nav. */
     @Serializable
     data class NoteEditor(val noteId: Long) : AppRoute

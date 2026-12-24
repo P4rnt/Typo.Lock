@@ -2,4 +2,8 @@
 <paths>
     <!-- Note exports (PDF / Markdown) written to cacheDir/notes (Phase 9). -->
     <cache-path name="notes_export" path="notes/" />
+    <!-- Tower share cards (Phase 10). -->
+    <cache-path name="shares_export" path="shares/" />
+    <!-- JSON data backup (Phase 10). -->
+    <cache-path name="backup_export" path="exports/" />
 </paths>

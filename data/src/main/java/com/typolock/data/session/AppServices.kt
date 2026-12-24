@@ -2,6 +2,7 @@ package com.typolock.data.session
 
 import com.typolock.domain.repository.FocusRepository
 import com.typolock.domain.repository.NoteRepository
+import com.typolock.domain.repository.ProfileRepository
 import com.typolock.domain.repository.PlannerRepository
 import com.typolock.domain.repository.SettingsRepository
 
@@ -16,4 +17,5 @@ interface AppServices {
     val focusRepository: FocusRepository
     val plannerRepository: PlannerRepository
     val noteRepository: NoteRepository
+    val profileRepository: ProfileRepository
 }
