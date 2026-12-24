@@ -29,6 +29,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import com.typolock.data.R
 import com.typolock.data.session.AppServices
 import com.typolock.domain.habit.StreakCalculator
 import kotlinx.coroutines.flow.first
