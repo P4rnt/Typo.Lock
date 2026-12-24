@@ -418,6 +418,23 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 ### PHASE 11 — Home-screen Widgets (Week 9)
 
+> ✅ **DONE (Phase 11)** — 4 Glance widgets in `:data` widget pkg (receivers in manifest):
+> Focus 4×2 (running session / next planner event via `PlannerEventDao.getNextUpcoming` /
+> idle + one-tap Start via `StartFocusAction` using Settings defaults → `SessionManager.startSession`);
+> Habits 2×2 (today's scheduled habits, custom check boxes tick from widget →
+> `HabitRepository.toggleToday` → Room write, heatmap updates without opening app);
+> Streak 2×2 (flame vector + best streak via `StreakCalculator` over all logs/freezes);
+> Quote 4×1 (daily-rotating Hinglish typewriter quotes; tap creates blank note →
+> deep link `EXTRA_OPEN_NOTE_ID` → `AppRoute.NoteEditor`, one-shot LaunchedEffect in NavHost).
+> Styles Paper/Carbon/Orange from `Settings.widgetStyle` (new `WidgetStyle` enum + DataStore key,
+> Settings → Widget style picker). Refresh: `WidgetUpdater` funnel (GlanceAppWidgetManager per-id
+> update) hooked into SessionManager start/finalize, HabitRepository toggle/setTodayValue,
+> PlannerRepository save/delete + 15-min `WidgetRefreshWorker` safety net (KEEP policy).
+> `AppServices` now exposes `habitRepository` + `database`. Tests: `WidgetsTest` (7 tests —
+> focus-state resolution priority, palette distinctness, habit rows/schedule filter, quote rotation).
+> CI green run 51506941379 (4bc5bd1). Deferred: widget preview images (system icon now),
+> sunrise/midnight quote rollover relies on 15-min worker.
+
 **Screen:** S17 Widgets — Jetpack Glance.
 
 1. **Focus widget 4×2:** Next session + one-tap Start (play).
