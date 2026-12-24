@@ -367,7 +367,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 ---
 
-### PHASE 9 — Typewriter Notes + Editor + Export (Week 8–9) ⭐ Signature Feature
+### PHASE 9 — Typewriter Notes + Editor + Export (Week 8–9) ⭐ Signature Feature ✅ DONE (commit `ec143c0`, CI green)
 
 **Screens:** S13 Notes List · S14 Typewriter Editor.
 
@@ -390,6 +390,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 **Done criteria:** Typing par clack + haptic lag-free; editor close karke dobara kholne par text saved; search 48 notes mein instant; export PDF/MD download hota hai.
 **Tests:** Auto-save debounce test, FTS search test, export file content test.
+**Build notes (actual):** S13 list (FTS4 search — notes_fts plain FTS4 hai kyunki Room 2.7.1 KSP validation content-entity FTS reject karta hai; docid sync + MATCH query NoteRepositoryImpl mein openHelper se; 300ms debounce; tag chips = hashtags jo save par body se parse hote hain) aur S14 editor (Courier paper, active-line highlight + baaki lines 85% opacity, SoundPool clack/soft-backspace/ding packs Classic/Soft/Mechanical pitch-volume mapping se, 8ms haptic 40ms throttle, cursor comfort-band typewriter scroll 220ms, format bar B/I/#tag/checklist/undo + live word count, 2s autosave debounce + back par flush). Export: PDF (PdfDocument line pagination) + Markdown (.md) + text share — FileProvider (cacheDir/notes). Deferred (Phase 12): Voice input, card swipe (abhi pin/delete icons + Undo snackbar), shared-element transition, instrumented FTS test. JVM tests: NoteTextTest (hashtags/wordcount/FTS-query), NoteExporterTest (markdown), EditorViewModelTest (debounce/flush/sound toggle).
 
 ---
 
