@@ -76,7 +76,7 @@ class WidgetsTest {
     fun scheduledTodayFiltersByScheduleJson() {
         val monday = LocalDate.of(2026, 12, 21) // Monday
         val daily = habit(1, "Daily")
-        val wednesdayOnly = habit(2, "Wed", schedule = "[0,0,1,0,0,0,0]")
+        val wednesdayOnly = habit(2, "Wed", schedule = "[2]") // index 2 = Wednesday
         val filtered = scheduledToday(listOf(daily, wednesdayOnly), monday)
         assertEquals(listOf(1L), filtered.map { it.id })
     }
