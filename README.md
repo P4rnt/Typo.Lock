@@ -22,6 +22,7 @@ Take back your brain. Type. Plan. Focus.
 - **Phase 11 — Home-screen Widgets:** ✅ 4 Glance widgets (Focus one-tap start, Habits tick-from-widget, Streak, Quote→note), Paper/Carbon/Orange styles.
 - **Phase 12 — Polish + Sound/Haptic System:** ✅ cross-pillar wiring (incl. brain-dump deep link), gated haptics/sounds with silent-mode mute, Motion timing tokens.
 - **Phase 13 — QA + Play Launch prep:** ✅ in-app OEM battery guide, expanded never-block emergency policy, dial perf + TalkBack, colour-blind heatmap, 48dp targets, API 36, R8 release CI + signed-AAB workflow, full Play listing/Data Safety/privacy docs in `docs/play-store/`. User-side remaining: keystore+secrets, screenshots/video, 20+ closed testers.
+- **Phase 14 (partly) — Offline slices + Supabase foundation:** ✅ exam presets (JEE/NEET/UPSC/Night), on-device Insights screen, planner now-line, backup import UI, EN/Hinglish/Hindi setting + per-language widget quotes; Supabase project+schema (owner-only RLS) and Android client skeleton (null when unconfigured → fully offline). Later: auth/sync UI, Wear OS, Calendar sync, full localization.
 
 ## Build
 

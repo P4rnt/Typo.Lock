@@ -510,11 +510,13 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 ---
 
-### PHASE 14 — Later / Optional (MVP ke baad — abhi build NAHI)
+### PHASE 14 — Later / Optional (MVP ke baad) — PARTLY DONE
 
-Firebase Auth + Firestore cloud sync · Wear OS companion · Google Calendar 2-way sync · Advanced coaching / AI insights · Friends challenges / leaderboards (opt-in only) · Study rooms (presence only, chat nahi) · Exam mode presets (JEE/NEET/UPSC: Pomodoro 50/10, night lock, mock-test block) · Language toggle EN / Hinglish / Hindi (full localization).
+> ✅ **DONE (2026-12-23, CI green):** Exam mode presets — JEE Sprint (50m timer), NEET Mock (180m book-open), UPSC Deep (90m flame), Night Lock (480m moon); all strict + breathing friction, Mode form mein chips. **Insights screen** (on-device: last-7-days minute bars, 28-day totals/completion %, parachutes used, best day/top mode, 7-day habit completion %, total words — Profile chart icon se). **Planner now-line** (aaj ki timeline par orange marker, 30s refresh). **Backup import UI** (JSON file pick → destructive-confirm → replace; notes FTS rebuild + Auto-Blocks reschedule + widget refresh andar hi). **Language setting + key surfaces** — EN / Hinglish / Hindi (हिन्दी) picker Settings mein; widget quotes per-language (10 each). **Supabase foundation** — project `typolock` (ap-south-1), `profiles` + `user_data` schema owner-only RLS ke saath; Android client skeleton (`SupabaseClientProvider`, supabase-kt 3.1.4) — unconfigured par null ⇒ app fully offline; keys BuildConfig (env/local.properties) se.
 
-> Is phase mein backend (Firebase ya Supabase) decide hoga. MVP mein backend bilkul nahi hai.
+Still later: Supabase **auth + sync UI** aur conflict rules (foundation ready hai); Wear OS companion; Google Calendar 2-way sync; advanced coaching / AI insights; friends challenges / leaderboards (opt-in only); study rooms (presence only, chat nahi); full string localization.
+
+> Backend decision: **Supabase**. MVP behaviour unchanged — zero backend required, offline-first, emergency calls/alarms kabhi block nahi.
 
 ---
 
