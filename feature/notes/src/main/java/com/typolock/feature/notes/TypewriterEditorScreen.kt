@@ -71,6 +71,7 @@ import com.typolock.designsystem.theme.Spacing
 import com.typolock.domain.model.Note
 import com.typolock.domain.model.SoundPack
 import com.typolock.domain.notes.NoteText
+import com.typolock.platform.shouldPlaySound
 import com.typolock.platform.Haptics
 import java.io.File
 import java.time.Instant
@@ -133,6 +134,10 @@ fun TypewriterEditorScreen(
 
     fun playKeypress(old: TextFieldValue, new: TextFieldValue) {
         if (!settings.soundEnabled) return
+        // Phase 12: silent mode auto-mutes (same gate as AppSoundPlayer).
+        val ringerMode = (context.getSystemService(android.content.Context.AUDIO_SERVICE)
+            as? android.media.AudioManager)?.ringerMode ?: 2
+        if (!shouldPlaySound(true, ringerMode)) return
         val (volume, rate) = when (settings.soundPack) {
             SoundPack.SOFT -> 0.55f to 0.82f
             SoundPack.MECHANICAL -> 1.0f to 1.28f

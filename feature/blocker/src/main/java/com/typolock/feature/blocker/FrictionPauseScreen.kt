@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.typolock.designsystem.component.TypoPrimaryButton
+import com.typolock.designsystem.theme.Motion
 import com.typolock.designsystem.theme.CarbonInk
 import com.typolock.designsystem.theme.CourierPrime
 import com.typolock.designsystem.theme.JetBrainsMono
@@ -179,7 +180,7 @@ private fun BreathingCircle() {
         initialValue = 0.6f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 4_000),
+            animation = tween(durationMillis = Motion.breathingMs),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "breath-scale",

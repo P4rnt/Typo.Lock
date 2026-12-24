@@ -9,22 +9,37 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.typolock.data.session.AppServices
+import com.typolock.data.widget.EXTRA_OPEN_NOTE_ID
+import com.typolock.data.widget.mainActivityIntent
+import com.typolock.designsystem.theme.Motion
 import com.typolock.designsystem.theme.TypoLockDarkTheme
 import com.typolock.platform.TypoLockAccessibilityService
+import kotlinx.coroutines.launch
 
 /**
  * Full-screen lock host (Phase 6). Launched by the AccessibilityService
  * with FLAG_ACTIVITY_NEW_TASK | CLEAR_TOP. Strict sessions show the
  * Active Lock; non-strict show the Friction Pause. Back is intercepted:
  * the lock must not be dismissible by the back button.
+ *
+ * Phase 12: lock content reveals with the 350ms ease-out token, and the
+ * Session Complete "brain dump" action deep-links into a fresh note.
  */
 class LockActivity : ComponentActivity() {
 
@@ -56,39 +71,51 @@ class LockActivity : ComponentActivity() {
                 val state by viewModel.state.collectAsState()
                 val session = state.session
                 val summary = state.summary
-                when {
-                    summary != null -> SessionCompleteScreen(
-                        summary = summary,
-                        onWriteBrainDump = { finish() }, // Phase 9 editor
-                        onBreak = { finish() },
-                    )
-                    session == null -> {
-                        // Session already ended (e.g. timer expired while
-                        // navigating here) — never trap the user.
-                        androidx.compose.runtime.LaunchedEffect(Unit) { finish() }
-                        Box(modifier = Modifier.fillMaxSize())
+                var revealed by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { revealed = true }
+                AnimatedVisibility(
+                    visible = revealed,
+                    enter = fadeIn(
+                        animationSpec = tween(
+                            durationMillis = Motion.lockRevealMs,
+                            easing = Motion.easeOutEasing,
+                        ),
+                    ),
+                ) {
+                    when {
+                        summary != null -> SessionCompleteScreen(
+                            summary = summary,
+                            onWriteBrainDump = { openBrainDump() },
+                            onBreak = { finish() },
+                        )
+                        session == null -> {
+                            // Session already ended (e.g. timer expired while
+                            // navigating here) — never trap the user.
+                            LaunchedEffect(Unit) { finish() }
+                            Box(modifier = Modifier.fillMaxSize())
+                        }
+                        strict -> ActiveLockScreen(
+                            session = session,
+                            towerFloorCount = state.towerFloorCount,
+                            parachutesLeft = state.parachutesLeft,
+                            onComplete = viewModel::completeSession,
+                            onParachute = {
+                                viewModel.useParachute()
+                                finish()
+                            },
+                        )
+                        else -> FrictionPauseScreen(
+                            session = session,
+                            blockedPackageName = blockedPackage ?: session.blocklist.firstOrNull() ?: "",
+                            frictionType = state.frictionType,
+                            distractionCount = session.distractionCount,
+                            onBackToFocus = { finish() },
+                            onOpenAnyway = { pkg ->
+                                viewModel.grantOpenPass(pkg)
+                                finish()
+                            },
+                        )
                     }
-                    strict -> ActiveLockScreen(
-                        session = session,
-                        towerFloorCount = state.towerFloorCount,
-                        parachutesLeft = state.parachutesLeft,
-                        onComplete = viewModel::completeSession,
-                        onParachute = {
-                            viewModel.useParachute()
-                            finish()
-                        },
-                    )
-                    else -> FrictionPauseScreen(
-                        session = session,
-                        blockedPackageName = blockedPackage ?: session.blocklist.firstOrNull() ?: "",
-                        frictionType = state.frictionType,
-                        distractionCount = session.distractionCount,
-                        onBackToFocus = { finish() },
-                        onOpenAnyway = { pkg ->
-                            viewModel.grantOpenPass(pkg)
-                            finish()
-                        },
-                    )
                 }
             }
         }
@@ -103,6 +130,20 @@ class LockActivity : ComponentActivity() {
                 }
             },
         )
+    }
+
+    /** Phase 12 cross-pillar: session end → brain dump. Creates a blank
+     *  note and deep-links into the editor (same path as the Quote widget). */
+    private fun openBrainDump() {
+        lifecycleScope.launch {
+            val app = application as AppServices
+            val noteId = app.noteRepository.createNote()
+            val intent = mainActivityIntent(this@LockActivity).apply {
+                putExtra(EXTRA_OPEN_NOTE_ID, noteId)
+            }
+            startActivity(intent)
+            finish()
+        }
     }
 
     companion object {

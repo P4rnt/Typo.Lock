@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.typolock.platform.Haptics
 import com.typolock.data.habit.HabitReminderScheduler
 import com.typolock.domain.habit.StreakCalculator
 import com.typolock.domain.model.Habit
@@ -128,11 +129,13 @@ class HabitsViewModel(
 
     fun toggleToday(habit: Habit) {
         viewModelScope.launch {
-            habitRepository.toggleToday(
+            val checked = habitRepository.toggleToday(
                 habitId = habit.id,
                 localDate = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
                 targetValue = habit.targetValue,
             )
+            // Phase 12: meaningful-moment haptic (confirm on check, tick on uncheck).
+            if (checked) Haptics.confirm(context) else Haptics.tick(context, 10)
             loadLogs()
         }
     }

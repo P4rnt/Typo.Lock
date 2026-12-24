@@ -28,6 +28,9 @@ import com.typolock.app.ui.navigation.AppRoute
 import com.typolock.designsystem.theme.TypoLockDarkTheme
 import com.typolock.designsystem.theme.TypoLockLightTheme
 import com.typolock.data.widget.EXTRA_OPEN_NOTE_ID
+import com.typolock.designsystem.theme.Motion
+import com.typolock.platform.AppSoundPlayer
+import com.typolock.platform.Haptics
 
 /**
  * Phase 2 navigation shell host. 4 tabs + Profile detail.
@@ -44,6 +47,14 @@ class MainActivity : ComponentActivity() {
             val settings by application.settingsRepository.settings
                 .collectAsStateWithLifecycle(initialValue = null)
             val currentSettings = settings
+            // Phase 12: keep the global haptic/sound gates in sync with Settings.
+            val currentSettingsRef = settings
+            LaunchedEffect(currentSettingsRef?.hapticsEnabled, currentSettingsRef?.soundEnabled) {
+                currentSettingsRef?.let { current ->
+                    Haptics.enabled = current.hapticsEnabled
+                    AppSoundPlayer.enabled = current.soundEnabled
+                }
+            }
             val useDark = when (currentSettings?.themeMode) {
                 com.typolock.domain.model.ThemeMode.LIGHT -> false
                 com.typolock.domain.model.ThemeMode.DARK -> true
@@ -118,10 +129,10 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             composable<AppRoute.Focus>(
-                enterTransition = { fadeIn(animationSpec = tween(200)) },
-                exitTransition = { fadeOut(animationSpec = tween(200)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+                enterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                exitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                popExitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
             ) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val app = context.applicationContext as TypoLockApplication
@@ -143,10 +154,10 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                 )
             }
             composable<AppRoute.Habits>(
-                enterTransition = { fadeIn(animationSpec = tween(200)) },
-                exitTransition = { fadeOut(animationSpec = tween(200)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+                enterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                exitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                popExitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
             ) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val app = context.applicationContext as TypoLockApplication
@@ -166,10 +177,10 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                 )
             }
             composable<AppRoute.Plan>(
-                enterTransition = { fadeIn(animationSpec = tween(200)) },
-                exitTransition = { fadeOut(animationSpec = tween(200)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+                enterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                exitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                popExitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
             ) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val app = context.applicationContext as TypoLockApplication
@@ -188,10 +199,10 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                 )
             }
             composable<AppRoute.Write>(
-                enterTransition = { fadeIn(animationSpec = tween(200)) },
-                exitTransition = { fadeOut(animationSpec = tween(200)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+                enterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                exitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                popExitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
             ) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val app = context.applicationContext as TypoLockApplication
@@ -213,10 +224,10 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                 )
             }
             composable<AppRoute.NoteEditor>(
-                enterTransition = { fadeIn(animationSpec = tween(300)) },
-                exitTransition = { fadeOut(animationSpec = tween(200)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(300)) },
-                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+                enterTransition = { fadeIn(animationSpec = tween(Motion.detailMs)) },
+                exitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(Motion.detailMs)) },
+                popExitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
             ) { entry ->
                 val args = entry.toRoute<AppRoute.NoteEditor>()
                 val context = androidx.compose.ui.platform.LocalContext.current
@@ -235,10 +246,10 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                 )
             }
             composable<AppRoute.Profile>(
-                enterTransition = { fadeIn(animationSpec = tween(200)) },
-                exitTransition = { fadeOut(animationSpec = tween(200)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+                enterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                exitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                popExitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
             ) {
                 androidx.compose.runtime.DisposableEffect(Unit) {
                     isProfileVisible = true
@@ -264,10 +275,10 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                 )
             }
             composable<AppRoute.Settings>(
-                enterTransition = { fadeIn(animationSpec = tween(200)) },
-                exitTransition = { fadeOut(animationSpec = tween(200)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                popExitTransition = { fadeOut(animationSpec = tween(200)) },
+                enterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                exitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(Motion.tabFadeMs)) },
+                popExitTransition = { fadeOut(animationSpec = tween(Motion.tabFadeMs)) },
             ) {
                 androidx.compose.runtime.DisposableEffect(Unit) {
                     isProfileVisible = true

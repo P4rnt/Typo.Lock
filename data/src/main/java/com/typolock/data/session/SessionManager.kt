@@ -1,6 +1,8 @@
 package com.typolock.data.session
 
 import com.typolock.data.widget.WidgetUpdater
+import com.typolock.platform.AppSoundPlayer
+import com.typolock.platform.Haptics
 
 import android.content.Context
 import com.typolock.database.TypoLockDatabase
@@ -75,6 +77,7 @@ class SessionManager(
         )
         sessionStore.save(session)
         SessionForegroundService.start(context, session)
+        AppSoundPlayer.playNamed(context, "sound_start")
         WidgetUpdater.updateAll(context)
         session
     }
@@ -121,6 +124,10 @@ class SessionManager(
             }
         }
 
+        if (reason == SessionEndReason.COMPLETED) {
+            Haptics.confirm(context)
+            AppSoundPlayer.playNamed(context, "sound_chime")
+        }
         sessionStore.clear()
         WidgetUpdater.updateAll(context)
         SessionForegroundService.stop(context)

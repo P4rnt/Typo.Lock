@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.typolock.platform.Haptics
 import com.typolock.designsystem.icons.LifeBuoy
 import com.typolock.designsystem.icons.Lock
 import com.typolock.designsystem.theme.CarbonInk
@@ -252,9 +253,10 @@ private fun ParachuteButton(
 
     LaunchedEffect(holding) {
         if (holding) {
+            Haptics.holdTick(view.context)
             progress.snapTo(0f)
             progress.animateTo(1f, tween(durationMillis = 3_000, easing = FastOutSlowInEasing))
-            view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+            if (Haptics.enabled) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
             onUsed()
         } else {
             progress.animateTo(0f, tween(durationMillis = 200))

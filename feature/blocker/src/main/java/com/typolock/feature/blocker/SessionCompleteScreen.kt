@@ -44,6 +44,7 @@ import com.typolock.designsystem.icons.Check
 import com.typolock.designsystem.icons.PenLine
 import com.typolock.designsystem.icons.Share2
 import com.typolock.designsystem.icons.Zap
+import com.typolock.designsystem.theme.Motion
 import com.typolock.designsystem.theme.CourierPrime
 import com.typolock.designsystem.theme.JetBrainsMono
 import com.typolock.designsystem.theme.NeonOrange
@@ -64,7 +65,7 @@ fun SessionCompleteScreen(
     val context = LocalContext.current
     val checkProgress by animateFloatAsState(
         targetValue = 1f,
-        animationSpec = tween(durationMillis = 400),
+        animationSpec = tween(durationMillis = Motion.detailMs),
         label = "check-draw",
     )
 

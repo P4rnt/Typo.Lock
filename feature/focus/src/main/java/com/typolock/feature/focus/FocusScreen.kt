@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.typolock.platform.Haptics
 import com.typolock.designsystem.component.AppTopBar
 import com.typolock.feature.blocker.LockActivity
 import com.typolock.designsystem.component.BentoCard
@@ -124,7 +125,7 @@ fun FocusScreen(
             RotaryDial(
                 durationMinutes = state.durationMinutes,
                 onDurationChange = viewModel::onDurationChange,
-                onSnap = { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) },
+                onSnap = { if (Haptics.enabled) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) },
             )
             Spacer(modifier = Modifier.height(Spacing.lg))
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
