@@ -1,0 +1,12 @@
+# Copy to local.properties (git-ignored) and set your SDK path.
+# sdk.dir=/home/<you>/Android/Sdk
+
+# Release signing (Phase 13). Never commit real values.
+# keystore.path=/absolute/path/to/typolock-release.keystore
+# keystore.password=
+# keystore.alias=
+# keystore.alias.password=
+
+# Supabase cloud (Phase 14 foundation). Leave blank for fully-offline builds.
+# supabase.url=https://qvjdrusmsyozagileevx.supabase.co
+# supabase.anon.key=<publishable key from Supabase dashboard > API Keys>

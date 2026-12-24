@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build:
+    name: Build + Lint + Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Build debug APK
+        id: build
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --stacktrace --info 2>&1 | tee build.log
+          test -f build.log
+
+      - name: Lint
+        if: success()
+        run: |
+          set -o pipefail
+          ./gradlew :app:lintDebug --stacktrace 2>&1 | tee lint.log
+
+      - name: Unit tests
+        if: success()
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee tests.log
+
+      # Phase 13: prove the release (R8 + shrink) build stays intact on
+      # every push. Unsigned here; signed AABs ship via release.yml.
+      - name: Build unsigned release APK (R8 check)
+        if: success()
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --stacktrace 2>&1 | tee release.log
+
+      - name: Surface build errors
+        if: always()
+        run: |
+          if [ -f tests.log ]; then
+            grep -nE "^e: |FAILED|What went wrong:|tests? failed" tests.log | head -40 | while IFS= read -r line; do
+              echo "::error::TEST: $line"
+            done || true
+            grep -rnE "<failure|<error" --include="TEST-*.xml" */build/test-results/ 2>/dev/null | head -20 | while IFS= read -r line; do
+              echo "::error::TEST-XML: $line"
+            done || true
+          fi
+          if [ -f lint.log ]; then
+            grep -nE "FAILED|Error:|Lint found|What went wrong:" lint.log | head -40 | while IFS= read -r line; do
+              echo "::error::LINT: $line"
+            done || true
+            grep -nE "Error:.*\[[A-Za-z]+\]" lint.log | head -30 | while IFS= read -r line; do
+              echo "::error::LINT-ISSUE: $line"
+            done || true
+            if [ -f app/build/reports/lint-results-debug.xml ]; then
+              grep -oE '<issue[^>]*severity="error"[^>]*' app/build/reports/lint-results-debug.xml | head -20 | while IFS= read -r line; do
+                echo "::error::LINT-REPORT: $line"
+              done || true
+            fi
+          fi
+          if [ -f build.log ]; then
+            grep -nE "^e: |^> Task .*FAILED|What went wrong:|^error:|Caused by:" build.log | head -60 | while IFS= read -r line; do
+              echo "::error::$line"
+            done || true
+            grep -n -B40 "failed linking references" build.log | grep -E "error:|warning:" | head -20 | while IFS= read -r line; do
+              echo "::error::AAPT-ERR: $line"
+            done || true
+            grep -n -B8 -A8 "MissingType" build.log | head -60 | while IFS= read -r line; do
+              echo "::error::KSP: $line"
+            done || true
+            grep -n -A15 "What went wrong:" build.log | head -40 | while IFS= read -r line; do
+              echo "::error::WWG: $line"
+            done || true
+            tail -60 build.log | while IFS= read -r line; do
+              echo "::error::TAIL: $line"
+            done
+          fi
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
+      - name: Upload debug APK (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: typolock-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore

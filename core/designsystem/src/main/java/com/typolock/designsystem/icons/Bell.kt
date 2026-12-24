@@ -1,0 +1,81 @@
+package com.typolock.designsystem.icons
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathNode
+import androidx.compose.ui.unit.dp
+
+/** Lucide icon (2px stroke, 24dp grid). Generated from lucide-icons/lucide - do not hand-edit. */
+
+public val Bell: ImageVector = run {
+    val vector = ImageVector.Builder("Bell", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(10.268f, 21f),
+            PathNode.LineTo(10.5858f, 21.4142f),
+            PathNode.LineTo(11f, 21.732f),
+            PathNode.LineTo(11.4824f, 21.9318f),
+            PathNode.LineTo(12f, 21.9999f),
+            PathNode.LineTo(12.5176f, 21.9318f),
+            PathNode.LineTo(13f, 21.732f),
+            PathNode.LineTo(13.4142f, 21.4142f),
+            PathNode.LineTo(13.732f, 21f),
+        ),
+        pathFillType = PathFillType.NonZero,
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    )
+    vector.addPath(
+        pathData = listOf(
+            PathNode.MoveTo(3.262f, 15.326f),
+            PathNode.LineTo(3.1151f, 15.5356f),
+            PathNode.LineTo(3.0262f, 15.7756f),
+            PathNode.LineTo(3.0012f, 16.0303f),
+            PathNode.LineTo(3.0416f, 16.283f),
+            PathNode.LineTo(3.1448f, 16.5172f),
+            PathNode.LineTo(3.3041f, 16.7175f),
+            PathNode.LineTo(3.5091f, 16.8708f),
+            PathNode.LineTo(3.7462f, 16.9671f),
+            PathNode.LineTo(4f, 17f),
+            PathNode.LineTo(20f, 17f),
+            PathNode.LineTo(20.2538f, 16.9673f),
+            PathNode.LineTo(20.491f, 16.8714f),
+            PathNode.LineTo(20.6961f, 16.7183f),
+            PathNode.LineTo(20.8556f, 16.5182f),
+            PathNode.LineTo(20.9591f, 16.2842f),
+            PathNode.LineTo(20.9999f, 16.0315f),
+            PathNode.LineTo(20.9751f, 15.7768f),
+            PathNode.LineTo(20.8866f, 15.5368f),
+            PathNode.LineTo(20.74f, 15.327f),
+            PathNode.CurveTo(19.41f, 13.956f, 18f, 12.499f, 18f, 8f),
+            PathNode.LineTo(17.8257f, 6.5641f),
+            PathNode.LineTo(17.3127f, 5.2117f),
+            PathNode.LineTo(16.4911f, 4.0213f),
+            PathNode.LineTo(15.4084f, 3.0621f),
+            PathNode.LineTo(14.1276f, 2.3899f),
+            PathNode.LineTo(12.7232f, 2.0437f),
+            PathNode.LineTo(11.2768f, 2.0437f),
+            PathNode.LineTo(9.8724f, 2.3899f),
+            PathNode.LineTo(8.5916f, 3.0621f),
+            PathNode.LineTo(7.5089f, 4.0213f),
+            PathNode.LineTo(6.6873f, 5.2117f),
+            PathNode.LineTo(6.1743f, 6.5641f),
+            PathNode.LineTo(6f, 8f),
+            PathNode.CurveTo(6f, 12.499f, 4.589f, 13.956f, 3.262f, 15.326f),
+        ),
+        pathFillType = PathFillType.NonZero,
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    )
+    vector.build()
+}

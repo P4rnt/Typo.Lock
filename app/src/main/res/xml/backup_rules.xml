@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy (pre-API 31) backup rules, kept in sync with data_extraction_rules. -->
+<full-backup-content>
+    <exclude domain="database" />
+    <exclude domain="file" />
+    <exclude domain="sharedpref" />
+</full-backup-content>

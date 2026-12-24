@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+local.properties
+
+# Signing — NEVER commit keystores or credentials
+*.aab
+app/release/
+release/
+*.keystore
+*.jks
+*.pem
+keystore.properties
+signing.properties
+
+# IDE
+.idea/
+*.iml
+
+# Android Studio / system
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local config
+*.local
