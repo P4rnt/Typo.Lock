@@ -1,7 +1,7 @@
 package com.typolock.data.session
 
 import com.typolock.database.TypoLockDatabase
-import io.github.jan-tennert.supabase.SupabaseClient
+import io.github.jan.tennert.supabase.SupabaseClient
 import com.typolock.domain.repository.FocusRepository
 import com.typolock.domain.repository.HabitRepository
 import com.typolock.domain.repository.NoteRepository

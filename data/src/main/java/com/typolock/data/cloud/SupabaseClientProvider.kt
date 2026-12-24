@@ -1,9 +1,9 @@
 package com.typolock.data.cloud
 
-import io.github.jan-tennert.supabase.SupabaseClient
-import io.github.jan-tennert.supabase.auth.Auth
-import io.github.jan-tennert.supabase.createSupabaseClient
-import io.github.jan-tennert.supabase.postgrest.Postgrest
+import io.github.jan.tennert.supabase.SupabaseClient
+import io.github.jan.tennert.supabase.auth.Auth
+import io.github.jan.tennert.supabase.createSupabaseClient
+import io.github.jan.tennert.supabase.postgrest.Postgrest
 
 /**
  * Phase 14 cloud foundation.
