@@ -54,9 +54,9 @@ and it says so in-app. 100% offline, no ads, no analytics, no account.
 
 ## Feature graphic
 
-`assets/feature-graphic.png` — 1024×500, Carbon Ink + Signal Orange,
-generated in-repo (regenerate with the script notes in `qa.md` if branding
-changes). Safe area respected: wordmark left, dial echo right.
+`assets/feature-graphic.png` — 1024×500, Carbon Ink + Signal Orange.
+The editable 1080×1350 social poster source is `assets/promo-poster.svg`;
+it uses the app's real four pillars and focus dial motif for launch posts.
 
 ## Screenshots (8) — shot list
 

@@ -37,9 +37,9 @@ you want readable crash stacks later.
 | Build | Command | Notes |
 |---|---|---|
 | Debug APK | `./gradlew :app:assembleDebug` | CI every push |
-| Unsigned release APK (R8 proof) | `./gradlew :app:assembleRelease` | CI every push — catches shrinking breakage early |
+| Signed release APK | `./gradlew :app:assembleRelease` | Needs release keystore configured |
 | Signed AAB (local) | `./gradlew :app:bundleRelease` | Needs keystore configured |
-| Signed AAB (CI) | push tag `v1.2.3` or manual `release.yml` run | Needs the 4 `RELEASE_*` repo secrets (keystore as base64) |
+| Signed APK + AAB (CI) | push tag `v1.2.3` or manually run `release.yml` | Needs the 4 `RELEASE_*` repo secrets (keystore as base64) |
 
 Secrets setup (GitHub repo → Settings → Secrets → Actions):
 
@@ -51,11 +51,14 @@ base64 -w0 ~/typolock-release.keystore   # → RELEASE_KEYSTORE_BASE64
 ## Release flow
 
 1. Bump: tag `v1.0.1` (versionCode 10001 is derived automatically).
-2. `release.yml` runs tests + `lintRelease`, builds the signed AAB and
-   uploads it (plus `mapping.txt`) as a workflow artifact.
+2. `release.yml` (manual runs must use `main`) validates the signing secrets
+   and private key, runs tests +
+   `lintRelease`, builds signed APK + AAB, and publishes the APK on the
+   matching GitHub Release. APK, AAB, and `mapping.txt` are also retained
+   as a workflow artifact.
 3. Download the AAB artifact → Play Console → Testing → Closed testing →
    create release → upload → add release notes → roll out to testers.
-4. After the closed-track soak (see `qa.md`), promote the same release
+4. After the closed-track soak (see `qa.md`), promote the same AAB
    to Production.
 
 ## compile/target SDK

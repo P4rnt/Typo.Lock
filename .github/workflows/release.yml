@@ -1,6 +1,6 @@
 name: Release
 
-# Phase 13: signed AAB builds.
+# Signed APK release + Play Store AAB.
 # - Push a tag like v1.0.0, or run manually (workflow_dispatch) with a
 #   versionName; versionCode is derived as major*10000+minor*100+patch.
 # - Requires repo secrets: RELEASE_KEYSTORE_BASE64 (base64 of the .jks),
@@ -17,11 +17,11 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
-    name: Signed AAB
+    name: Signed APK + AAB
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -39,29 +39,74 @@ jobs:
       - name: Resolve version
         id: version
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.versionName }}
         run: |
           set -euo pipefail
-          RAW="${{ inputs.versionName }}"
+          if [[ "${GITHUB_EVENT_NAME:-}" == "workflow_dispatch" && "${GITHUB_REF:-}" != "refs/heads/main" ]]; then
+            echo "::error::Manual releases must run from main; use a v* tag for other refs"
+            exit 1
+          fi
+          RAW="$INPUT_VERSION"
           if [ -z "$RAW" ] && [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
             RAW="${GITHUB_REF_NAME#v}"
           fi
           if [ -z "$RAW" ]; then RAW="1.0.0"; fi
+          if [[ ! "$RAW" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::versionName must be MAJOR.MINOR.PATCH (for example 1.0.1)"
+            exit 1
+          fi
           IFS='.' read -r MAJOR MINOR PATCH <<< "$RAW"
-          PATCH="${PATCH:-0}"
-          CODE=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))
+          if (( ${#MAJOR} > 6 || ${#MINOR} > 6 || ${#PATCH} > 6 )); then
+            echo "::error::version components are too large"
+            exit 1
+          fi
+          if (( 10#$MINOR >= 100 || 10#$PATCH >= 100 )); then
+            echo "::error::minor and patch components must be less than 100 for the versionCode scheme"
+            exit 1
+          fi
+          CODE=$(( 10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH ))
+          if (( CODE < 1 || CODE > 2100000000 )); then
+            echo "::error::derived versionCode must be between 1 and 2100000000"
+            exit 1
+          fi
+          TAG="v$RAW"
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then TAG="$GITHUB_REF_NAME"; fi
           echo "name=$RAW" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "Release versionName=$RAW versionCode=$CODE"
 
       - name: Decode release keystore
         shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          : "${RELEASE_KEYSTORE_BASE64:?Missing RELEASE_KEYSTORE_BASE64 secret}"
+          : "${RELEASE_STORE_PASSWORD:?Missing RELEASE_STORE_PASSWORD secret}"
+          : "${RELEASE_KEY_ALIAS:?Missing RELEASE_KEY_ALIAS secret}"
+          : "${RELEASE_KEY_PASSWORD:?Missing RELEASE_KEY_PASSWORD secret}"
           mkdir -p "$RUNNER_TEMP/signing"
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/signing/release.jks"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/release.jks"
+          test -s "$RUNNER_TEMP/signing/release.jks"
+          keytool -list \
+            -keystore "$RUNNER_TEMP/signing/release.jks" \
+            -storepass "$RELEASE_STORE_PASSWORD" \
+            -alias "$RELEASE_KEY_ALIAS" >/dev/null
+          keytool -certreq \
+            -keystore "$RUNNER_TEMP/signing/release.jks" \
+            -storepass "$RELEASE_STORE_PASSWORD" \
+            -keypass "$RELEASE_KEY_PASSWORD" \
+            -alias "$RELEASE_KEY_ALIAS" \
+            -file "$RUNNER_TEMP/signing/key-check.csr" >/dev/null
+          rm "$RUNNER_TEMP/signing/key-check.csr"
           echo "RELEASE_STORE_FILE=$RUNNER_TEMP/signing/release.jks" >> "$GITHUB_ENV"
 
-      - name: Tests + lint (release)
+      - name: Tests, lint, and signed APK + AAB builds
         shell: bash
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -71,25 +116,34 @@ jobs:
           VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
           set -o pipefail
-          ./gradlew testDebugUnitTest :app:lintRelease --stacktrace 2>&1 | tee release-tests.log
+          ./gradlew testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease \
+            --stacktrace 2>&1 | tee release-build.log
 
-      - name: Build signed bundle (AAB)
-        shell: bash
-        env:
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-          VERSION_NAME: ${{ steps.version.outputs.name }}
-          VERSION_CODE: ${{ steps.version.outputs.code }}
-        run: |
-          set -o pipefail
-          ./gradlew :app:bundleRelease --stacktrace 2>&1 | tee release-build.log
-
-      - name: Upload AAB + mapping
+      - name: Upload APK, AAB, and mapping
         uses: actions/upload-artifact@v4
         with:
           name: typolock-release-${{ steps.version.outputs.name }}
           path: |
+            app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
             app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$APK" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "TYPO·LOCK $RELEASE_VERSION" \
+              --generate-notes
+          fi
