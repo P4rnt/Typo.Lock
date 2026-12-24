@@ -66,7 +66,7 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
     }
 
     /** Phase 14: Supabase client or null when unconfigured (offline). */
-    override val supabaseClient: io.github.jan.tennert.supabase.SupabaseClient? by lazy {
+    override val supabaseClient: io.github.jan.supabase.SupabaseClient? by lazy {
         SupabaseClientProvider.client(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
     }
 
