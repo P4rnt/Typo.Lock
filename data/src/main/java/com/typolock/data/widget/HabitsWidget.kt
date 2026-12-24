@@ -5,13 +5,11 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.Checkbox
-import androidx.glance.CheckboxColors
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
-import androidx.glance.action.actionRunCallback
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -21,6 +19,8 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.size
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -29,6 +29,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.Text
+import androidx.glance.text.FontWeight
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.typolock.data.session.AppServices
@@ -98,21 +99,32 @@ private fun HabitsWidgetContent(
         } else {
             rows.take(3).forEach { row ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = row.completed,
-                        onCheckedChange = actionRunCallback<ToggleHabitAction>(
-                            actionParametersOf(
-                                HabitIdKey to row.habitId,
-                                HabitTargetKey to row.targetValue,
+                    Box(
+                        modifier = GlanceModifier
+                            .size(24.dp)
+                            .background(if (row.completed) palette.accent else palette.muted)
+                            .clickable(
+                                actionRunCallback<ToggleHabitAction>(
+                                    actionParametersOf(
+                                        HabitIdKey to row.habitId,
+                                        HabitTargetKey to row.targetValue,
+                                    ),
+                                ),
                             ),
-                        ),
-                        colors = CheckboxColors(
-                            checkedColor = ColorProvider(palette.accent),
-                            uncheckedColor = ColorProvider(palette.muted),
-                            contentColor = ColorProvider(palette.onAccent),
-                        ),
-                    )
-                    Spacer(GlanceModifier.width(6.dp))
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (row.completed) {
+                            Text(
+                                text = "\u2713",
+                                style = TextStyle(
+                                    color = ColorProvider(palette.onAccent),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                            )
+                        }
+                    }
+                    Spacer(GlanceModifier.width(8.dp))
                     Text(
                         text = row.title,
                         style = TextStyle(
