@@ -105,7 +105,7 @@ fun RotaryDial(
                 customActions = listOf(
                     CustomAccessibilityAction(
                         label = "Decrease by 5 minutes",
-                        onClick = {
+                        action = {
                             if (snapped > DIAL_MIN_MINUTES) {
                                 onDurationChange(snapped - DIAL_STEP_MINUTES)
                                 onSnap()
@@ -117,7 +117,7 @@ fun RotaryDial(
                     ),
                     CustomAccessibilityAction(
                         label = "Increase by 5 minutes",
-                        onClick = {
+                        action = {
                             if (snapped < DIAL_MAX_MINUTES) {
                                 onDurationChange(snapped + DIAL_STEP_MINUTES)
                                 onSnap()
