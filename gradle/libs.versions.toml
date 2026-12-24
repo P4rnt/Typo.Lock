@@ -1,6 +1,5 @@
 [versions]
-# Phase 0 baseline. compileSdk/targetSdk 35 for a stable, verifiable first build;
-# bump to API 36 in Phase 13 (QA) once the local SDK is installed.
+# Phase 13: bumped to API 36 (Android 16) for Play target requirements.
 agp = "8.11.1"
 kotlin = "2.1.20"
 ksp = "2.1.20-1.0.31"
@@ -20,9 +19,9 @@ coroutinesTest = "1.9.0"
 glance = "1.1.1"
 workManager = "2.10.1"
 junit = "4.13.2"
-compileSdk = "35"
+compileSdk = "36"
 minSdk = "26"
-targetSdk = "35"
+targetSdk = "36"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

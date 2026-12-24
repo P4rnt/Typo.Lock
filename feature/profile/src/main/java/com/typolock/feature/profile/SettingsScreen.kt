@@ -1,6 +1,7 @@
 package com.typolock.feature.profile
 
 import android.content.Intent
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -72,6 +73,7 @@ import com.typolock.domain.model.SoundPack
 import com.typolock.domain.model.ThemeMode
 import com.typolock.domain.model.WidgetStyle
 import com.typolock.platform.PermissionIntents
+import com.typolock.platform.detectBatteryBrand
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -102,6 +104,16 @@ fun SettingsScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showHelpDialog by remember { mutableStateOf(false) }
     var showWidgetStyleDialog by remember { mutableStateOf(false) }
+    var showBatteryGuide by remember { mutableStateOf(false) }
+
+    val detectedBrand = remember {
+        detectBatteryBrand(Build.MANUFACTURER, Build.BRAND)
+    }
+
+    if (showBatteryGuide) {
+        BatteryGuideScreen(onBack = { showBatteryGuide = false })
+        return
+    }
 
     LaunchedEffect(Unit) { viewModel.refreshPermissions() }
     LaunchedEffect(showPermissionsDialog) {
@@ -268,6 +280,14 @@ fun SettingsScreen(
                     value = "$grantedCore of 3 granted",
                     trailing = { ChevronTrailing() },
                     onClick = { showPermissionsDialog = true },
+                )
+                RowDivider()
+                SettingRow(
+                    icon = Zap,
+                    title = "Battery & autostart guide",
+                    value = "${detectedBrand.displayName} par Auto-Block sahi rakho",
+                    trailing = { ChevronTrailing() },
+                    onClick = { showBatteryGuide = true },
                 )
                 RowDivider()
                 SettingRow(

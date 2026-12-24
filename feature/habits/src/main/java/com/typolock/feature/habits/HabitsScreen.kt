@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -175,11 +176,18 @@ private fun HeatmapCard(heatmap: List<HeatmapDay>) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(Spacing.sm))
+        // Phase 13: TalkBack gets numbers, not just colours — total
+        // completions in the visible window + today's count.
+        val totalDone = heatmap.sumOf { it.count }
+        val todayDay = heatmap.maxByOrNull { it.date }
+        val heatmapSummary = "12 week habit heatmap. $totalDone habits completed " +
+            "in the last 12 weeks." +
+            (todayDay?.let { " Today: ${it.count} done." } ?: "")
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(119.dp)
-                .semantics { contentDescription = "12 week habit heatmap" },
+                .semantics { contentDescription = heatmapSummary },
         ) {
             val cellSize = 14.dp.toPx()
             val gap = 3.dp.toPx()
@@ -194,6 +202,25 @@ private fun HeatmapCard(heatmap: List<HeatmapDay>) {
                     size = androidx.compose.ui.geometry.Size(cellSize, cellSize),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
                 )
+                // Phase 13 colour-blind redundancy: shape, not colour alone.
+                // Level 2 gets an inner ring; level 3 gets a centre dot.
+                when (day.level) {
+                    2 -> drawRoundRect(
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f),
+                        topLeft = Offset(x + 3.dp.toPx(), y + 3.dp.toPx()),
+                        size = androidx.compose.ui.geometry.Size(
+                            cellSize - 6.dp.toPx(),
+                            cellSize - 6.dp.toPx(),
+                        ),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()),
+                        style = Stroke(width = 1.5.dp.toPx()),
+                    )
+                    3 -> drawCircle(
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f),
+                        radius = 2.5.dp.toPx(),
+                        center = Offset(x + cellSize / 2, y + cellSize / 2),
+                    )
+                }
             }
         }
         Row(
@@ -208,7 +235,12 @@ private fun HeatmapCard(heatmap: List<HeatmapDay>) {
             Text(
                 text = if (selectedDay != null) {
                     "${selectedDay.date.format(DateTimeFormatter.ofPattern("MMM d"))} · ${selectedDay.count} done"
-                } else "More",
+                } else "0 · 1 · 2 · 3 done",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "More",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

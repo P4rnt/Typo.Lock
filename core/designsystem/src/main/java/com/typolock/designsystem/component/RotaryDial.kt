@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +21,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.RangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.rangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -28,7 +33,9 @@ import androidx.compose.ui.unit.sp
 import com.typolock.designsystem.theme.JetBrainsMono
 import kotlin.math.PI
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /** Dial range: 5 minutes – 4 hours, snapped every 5 minutes (blueprint §S04). */
 const val DIAL_MIN_MINUTES = 5
@@ -42,10 +49,28 @@ fun snapDurationMinutes(rawMinutes: Int): Int =
         .coerceIn(DIAL_MIN_MINUTES, DIAL_MAX_MINUTES)
 
 /**
+ * Phase 13 perf/QA: tick trig precomputed once (no per-frame cos/sin in the
+ * 48-tick loop) and the drag handler is keyed on Unit with
+ * [rememberUpdatedState] reads — previously `pointerInput(snapped)`
+ * restarted the gesture coroutine on every snap, which dropped frames
+ * on 120Hz displays.
+ */
+private val tickCosines: FloatArray = FloatArray(DIAL_TICK_COUNT) { i ->
+    cos((i.toFloat() / DIAL_TICK_COUNT) * 2 * PI - PI / 2).toFloat()
+}
+private val tickSines: FloatArray = FloatArray(DIAL_TICK_COUNT) { i ->
+    sin((i.toFloat() / DIAL_TICK_COUNT) * 2 * PI - PI / 2).toFloat()
+}
+
+/**
  * Presentational rotary dial — the tactile Focus control.
  * Drag around the ring to change the duration; every snap fires
  * [onSnap] (wire a CLOCK_TICK haptic in the feature). The caller owns
  * the value; this component never starts a session itself.
+ *
+ * Accessibility (Phase 13): exposed as an adjustable range with
+ * TalkBack custom actions (−5 / +5 minutes), so the dial is fully
+ * usable without dragging.
  */
 @Composable
 fun RotaryDial(
@@ -60,12 +85,52 @@ fun RotaryDial(
     val density = LocalDensity.current.density
     var center by remember { mutableStateOf(Offset.Zero) }
 
+    // Latest-value reads for the stable (Unit-keyed) gesture handler.
+    val currentSnapped by rememberUpdatedState(snapped)
+    val currentCenter by rememberUpdatedState(center)
+    val currentOnDurationChange by rememberUpdatedState(onDurationChange)
+    val currentOnSnap by rememberUpdatedState(onSnap)
+
     Box(
         modifier = modifier
             .size(size)
-            .semantics { contentDescription = "Duration $snapped minutes" }
+            .semantics(mergeDescendants = true) {
+                contentDescription =
+                    "Focus duration $snapped minutes. Drag the dial, or use the actions to change by 5 minutes."
+                rangeInfo = RangeInfo(
+                    value = snapped.toFloat(),
+                    range = DIAL_MIN_MINUTES.toFloat()..DIAL_MAX_MINUTES.toFloat(),
+                    steps = (DIAL_MAX_MINUTES - DIAL_MIN_MINUTES) / DIAL_STEP_MINUTES,
+                )
+                customActions = listOf(
+                    CustomAccessibilityAction(
+                        label = "Decrease by 5 minutes",
+                        onClick = {
+                            if (snapped > DIAL_MIN_MINUTES) {
+                                onDurationChange(snapped - DIAL_STEP_MINUTES)
+                                onSnap()
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    ),
+                    CustomAccessibilityAction(
+                        label = "Increase by 5 minutes",
+                        onClick = {
+                            if (snapped < DIAL_MAX_MINUTES) {
+                                onDurationChange(snapped + DIAL_STEP_MINUTES)
+                                onSnap()
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    ),
+                )
+            }
             .onSizeChanged { center = Offset(it.width / 2f, it.height / 2f) }
-            .pointerInput(snapped) {
+            .pointerInput(Unit) {
                 awaitPointerEventScope {
                     var previousAngle: Double? = null
                     while (true) {
@@ -76,19 +141,21 @@ fun RotaryDial(
                             continue
                         }
                         val change = pressed.first()
-                        val angle = atan2(change.position.y - center.y, change.position.x - center.x).toDouble()
+                        val c = currentCenter
+                        val angle = atan2(change.position.y - c.y, change.position.x - c.x).toDouble()
                         val prev = previousAngle
                         previousAngle = angle
                         if (prev != null) {
                             var delta = angle - prev
                             if (delta > PI) delta -= 2 * PI
                             if (delta < -PI) delta += 2 * PI
+                            val current = currentSnapped
                             val next = snapDurationMinutes(
-                                (snapped + delta / (2 * PI) * (DIAL_MAX_MINUTES - DIAL_MIN_MINUTES)).roundToInt(),
+                                (current + delta / (2 * PI) * (DIAL_MAX_MINUTES - DIAL_MIN_MINUTES)).roundToInt(),
                             )
-                            if (next != snapped) {
-                                onDurationChange(next)
-                                onSnap()
+                            if (next != current) {
+                                currentOnDurationChange(next)
+                                currentOnSnap()
                             }
                         }
                         change.consume()
@@ -103,11 +170,11 @@ fun RotaryDial(
             val radius = size.toPx() / 2f
             val tickOuter = radius - 8.dp.toPx()
             val tickInner = tickOuter - 14.dp.toPx()
+            val activeCount = (fraction * DIAL_TICK_COUNT).roundToInt()
             for (i in 0 until DIAL_TICK_COUNT) {
-                val angle = (i.toFloat() / DIAL_TICK_COUNT) * 2 * PI - PI / 2
-                val active = (i.toFloat() / DIAL_TICK_COUNT) <= fraction
-                val cos = kotlin.math.cos(angle).toFloat()
-                val sin = kotlin.math.sin(angle).toFloat()
+                val active = i < activeCount
+                val cos = tickCosines[i]
+                val sin = tickSines[i]
                 drawLine(
                     color = if (active) activeColor else inactiveColor,
                     start = Offset(center.x + tickInner * cos, center.y + tickInner * sin),
@@ -122,8 +189,8 @@ fun RotaryDial(
                 color = activeColor,
                 start = Offset(center.x, center.y),
                 end = Offset(
-                    center.x + tickInner * 0.82f * kotlin.math.cos(needleAngle).toFloat(),
-                    center.y + tickInner * 0.82f * kotlin.math.sin(needleAngle).toFloat(),
+                    center.x + tickInner * 0.82f * cos(needleAngle).toFloat(),
+                    center.y + tickInner * 0.82f * sin(needleAngle).toFloat(),
                 ),
                 strokeWidth = 3.dp.toPx(),
                 cap = StrokeCap.Round,

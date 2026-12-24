@@ -2,6 +2,8 @@ package com.typolock.feature.habits
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -127,24 +129,33 @@ fun AddHabitSheet(
             Text(text = "ICON", style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 ICON_OPTIONS.forEach { (key, icon) ->
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = key,
-                        tint = if (key == iconKey) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    // Phase 13: 48dp touch target, 24dp glyph.
+                    Box(
+                        contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(48.dp)
                             .clickable { iconKey = key },
-                    )
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = key,
+                            tint = if (key == iconKey) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(Spacing.lg))
             Text(text = "REPEAT", style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            ) {
                 listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { day, label ->
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(48.dp)
                             .clickable {
                                 repeatDays = if (day in repeatDays) repeatDays - day else repeatDays + day
                             },

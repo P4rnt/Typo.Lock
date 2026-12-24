@@ -44,6 +44,14 @@ jobs:
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee tests.log
 
+      # Phase 13: prove the release (R8 + shrink) build stays intact on
+      # every push. Unsigned here; signed AABs ship via release.yml.
+      - name: Build unsigned release APK (R8 check)
+        if: success()
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --stacktrace 2>&1 | tee release.log
+
       - name: Surface build errors
         if: always()
         run: |

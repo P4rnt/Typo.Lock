@@ -360,17 +360,22 @@ private fun TimeField(label: String, value: String, onClick: () -> Unit) {
 @Composable
 private fun ColourSwatch(selected: Boolean, color: Color, onClick: () -> Unit) {
     Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .padding(4.dp)
-            .size(36.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(color)
-            .then(
-                if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.onBackground)
-                else Modifier,
-            )
+            .size(48.dp)
             .clickable(onClick = onClick),
-    )
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(color)
+                .then(
+                    if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.onBackground)
+                    else Modifier,
+                ),
+        )
+    }
 }
 
 private fun PlannerColour.toColor(): Color = when (this) {

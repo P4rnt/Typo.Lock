@@ -29,7 +29,8 @@ object Sizes {
     val touchTarget: Dp = 48.dp
     val buttonHeight: Dp = 56.dp
     val fabSize: Dp = 56.dp
-    val chipHeight: Dp = 32.dp
+    /** Phase 13: chips are real controls — 48dp minimum touch target. */
+    val chipHeight: Dp = 48.dp
     val pillHeight: Dp = 24.dp
     val avatarSize: Dp = 32.dp
     val bottomNavHeight: Dp = 80.dp

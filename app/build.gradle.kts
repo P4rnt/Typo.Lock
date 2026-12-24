@@ -6,6 +6,17 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+// Phase 13 release versioning: -PversionName/-PversionCode (CI) or
+// VERSION_NAME/VERSION_CODE env override the defaults. versionCode
+// scheme: major*10000 + minor*100 + patch (e.g. 1.2.3 -> 10203).
+val appVersionName: String =
+    providers.gradleProperty("versionName").orNull
+        ?: System.getenv("VERSION_NAME")
+        ?: "1.0.0"
+val appVersionCode: Int =
+    (providers.gradleProperty("versionCode").orNull
+        ?: System.getenv("VERSION_CODE"))?.toIntOrNull() ?: 1
+
 android {
     namespace = "com.typolock.app"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -14,34 +25,47 @@ android {
         applicationId = "com.typolock.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Release signing is read from local.properties (git-ignored).
-    // No keystore is committed — see local.properties.example.
+    // Release signing: CI env vars first (RELEASE_*), then
+    // local.properties (git-ignored). No keystore is ever committed —
+    // see local.properties.example and docs/play-store/release.md.
     val localProps = Properties().apply {
         val file = rootProject.file("local.properties")
         if (file.exists()) file.inputStream().use(::load)
     }
+    fun signingValue(envName: String, propName: String): String? =
+        System.getenv(envName)?.takeIf { it.isNotBlank() }
+            ?: localProps.getProperty(propName)?.takeIf { it.isNotBlank() }
+
+    val releaseStorePath = signingValue("RELEASE_STORE_FILE", "keystore.path")
     signingConfigs {
         create("release") {
-            val path = localProps.getProperty("keystore.path")
-            if (!path.isNullOrBlank()) {
-                storeFile = rootProject.file(path)
-                storePassword = localProps.getProperty("keystore.password")
-                keyAlias = localProps.getProperty("keystore.alias")
-                keyPassword = localProps.getProperty("keystore.alias.password")
+            if (!releaseStorePath.isNullOrBlank()) {
+                storeFile = rootProject.file(releaseStorePath)
+                storePassword = signingValue("RELEASE_STORE_PASSWORD", "keystore.password")
+                keyAlias = signingValue("RELEASE_KEY_ALIAS", "keystore.alias")
+                keyPassword = signingValue("RELEASE_KEY_PASSWORD", "keystore.alias.password")
             }
         }
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Phase 13: R8 + resource shrinking for store builds.
+            // CI assembles an unsigned release every push to prove the
+            // rules keep the app intact; signed AABs ship via release.yml.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // Only attach the release config when a keystore is configured.
-            if (localProps.getProperty("keystore.path").isNullOrBlank().not()) {
+            if (!releaseStorePath.isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }

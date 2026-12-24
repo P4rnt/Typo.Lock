@@ -200,7 +200,7 @@ fun ProfileScreen(
                                     nameDraft = stats.userName
                                     showNameDialog = true
                                 },
-                                modifier = Modifier.size(36.dp),
+                                modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(
                                     Pencil,

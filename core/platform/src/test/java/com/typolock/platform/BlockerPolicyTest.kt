@@ -91,6 +91,52 @@ class BlockerPolicyTest {
     }
 
     @Test
+    fun everyNeverBlockPackageIsAllowedEvenWhenBlocklisted() {
+        val hostile = session.copy(
+            blocklist = BlockerPolicy.NEVER_BLOCK,
+        )
+        for (pkg in BlockerPolicy.NEVER_BLOCK) {
+            assertEquals(
+                "Never-block package must be allowed: $pkg",
+                BlockDecision.Allow,
+                BlockerPolicy.decide(pkg, hostile, null, now, "com.typolock.app"),
+            )
+        }
+    }
+
+    @Test
+    fun oemDialerAndClockVariantsAreNeverBlocked() {
+        val variants = listOf(
+            "com.samsung.android.dialer",
+            "com.miui.dialer",
+            "com.coloros.dialer",
+            "com.vivo.dialer",
+            "com.sec.android.app.clockpackage",
+            "com.miui.clock",
+            "com.example.unknown.dialer",
+            "com.example.vendor.incallui",
+            "com.example.emergency.ui",
+            "com.example.telecom.ui",
+        )
+        val hostile = session.copy(blocklist = variants.toSet())
+        for (pkg in variants) {
+            assertEquals(
+                "Variant must be allowed: $pkg",
+                BlockDecision.Allow,
+                BlockerPolicy.decide(pkg, hostile, null, now, "com.typolock.app"),
+            )
+        }
+    }
+
+    @Test
+    fun normalAppsStillBlockInStrictMode() {
+        assertEquals(
+            BlockDecision.BlockStrict,
+            BlockerPolicy.decide("com.instagram.android", session, null, now, "com.typolock.app"),
+        )
+    }
+
+    @Test
     fun expiredOpenPassDoesNotAllow() {
         val pass = OpenPass("com.instagram.android", now - 1)
         assertEquals(

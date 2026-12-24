@@ -4,6 +4,9 @@ build/
 local.properties
 
 # Signing — NEVER commit keystores or credentials
+*.aab
+app/release/
+release/
 *.keystore
 *.jks
 *.pem

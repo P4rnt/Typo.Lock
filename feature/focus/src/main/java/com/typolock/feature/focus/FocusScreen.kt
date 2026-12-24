@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,9 +25,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.typolock.platform.Haptics
+import com.typolock.platform.PermissionChecker
+import com.typolock.platform.PermissionIntents
 import com.typolock.designsystem.component.AppTopBar
 import com.typolock.feature.blocker.LockActivity
 import com.typolock.designsystem.component.BentoCard
@@ -57,6 +66,25 @@ fun FocusScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val view = LocalView.current
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Phase 13: permission status refreshes on every resume, so a
+    // permission revoked (or granted) in Settings is reflected here.
+    var permissionStatus by remember {
+        mutableStateOf(PermissionChecker.checkAll(context))
+    }
+    var showPermissionHelp by remember { mutableStateOf(false) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                permissionStatus = PermissionChecker.checkAll(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     var sheet by remember { mutableStateOf<FocusSheet>(FocusSheet.None) }
     var editingMode by remember { mutableStateOf<FocusMode?>(null) }
 
@@ -178,7 +206,6 @@ fun FocusScreen(
             }
 
             Spacer(modifier = Modifier.height(Spacing.xl))
-            val context = androidx.compose.ui.platform.LocalContext.current
             TypoPrimaryButton(
                 onClick = {
                     viewModel.startLockSession { session ->
@@ -189,7 +216,57 @@ fun FocusScreen(
                 Text("LOCK PHONE NOW")
             }
             Spacer(modifier = Modifier.height(Spacing.lg))
+
+            // Phase 13 graceful fallback: if blocking permissions were
+            // revoked, the session still starts as a plain timer — we
+            // just say so honestly and offer the fix. Never a dead-end.
+            if (!permissionStatus.hasBlockingPermissions) {
+                Text(
+                    text = "Blocking permissions OFF hain — session sirf timer-mode mein chalega.",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TypoTextButton(
+                    text = "Blocking ON kaise karein?",
+                    onClick = { showPermissionHelp = true },
+                )
+            }
         }
+    }
+
+    if (showPermissionHelp) {
+        AlertDialog(
+            onDismissRequest = { showPermissionHelp = false },
+            title = { Text("Blocking permission kyun?") },
+            text = {
+                Text(
+                    if (!permissionStatus.usageAccess) {
+                        "TYPO·LOCK ko ye pata hona chahiye ki kaunsa app abhi khula hai, " +
+                            "taaki session ke beech blocked apps roke ja sakein. " +
+                            "Screen ka content hum kabhi nahi padhte — sab kuch 100% phone par rehta hai."
+                    } else {
+                        "Accessibility service TYPO·LOCK ko sirf khule hue app ka naam (package name) " +
+                            "bata sakta hai. Hum screen content, messages ya passwords kabhi read, " +
+                            "store ya upload nahi karte — ye sab phone par hi rehta hai."
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showPermissionHelp = false
+                        if (!permissionStatus.usageAccess) {
+                            PermissionIntents.usageAccess(context)
+                        } else {
+                            PermissionIntents.accessibility(context)
+                        }
+                    },
+                ) { Text("Settings kholo") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPermissionHelp = false }) { Text("Cancel") }
+            },
+        )
     }
 
     when (sheet) {

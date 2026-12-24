@@ -276,7 +276,7 @@ private fun NoteCard(
             }
             Spacer(Modifier.width(Spacing.sm))
             Column {
-                IconButton(onClick = onTogglePin, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onTogglePin) {
                     Icon(
                         Pin,
                         contentDescription = if (note.pinned) "Unpin karo" else "Pin karo",
@@ -288,7 +288,7 @@ private fun NoteCard(
                         modifier = Modifier.size(20.dp),
                     )
                 }
-                IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onDelete) {
                     Icon(
                         Trash,
                         contentDescription = "Delete karo",
