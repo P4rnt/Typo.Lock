@@ -611,7 +611,7 @@ private fun SettingsGroup(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = Spacing.xl),
     ) {
-        Column(content = content)
+        Column { content() }
     }
 }
 
