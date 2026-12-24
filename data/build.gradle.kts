@@ -31,8 +31,8 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     // Phase 14: Supabase cloud foundation (client only this turn;
     // auth + sync land in the next slice). Null when unconfigured.
-    implementation(libs.supabase.auth)
-    implementation(libs.supabase.postgrest)
+    api(libs.supabase.auth)
+    api(libs.supabase.postgrest)
     implementation(libs.ktor.client.android)
     implementation(libs.kotlinx.serialization.json)
 

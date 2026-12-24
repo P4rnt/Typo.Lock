@@ -116,6 +116,7 @@ dependencies {
     implementation(project(":core:platform"))
     implementation(project(":domain"))
     implementation(project(":data"))
+    implementation(libs.supabase.auth)
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:focus"))
     implementation(project(":feature:blocker"))
