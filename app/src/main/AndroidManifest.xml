@@ -76,8 +76,8 @@
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
-                android:name="android.app.special_use_fgs_type"
-                android:value="focus_session_timer" />
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="focus session timer: keeps the active lock session alive if the process is killed" />
         </service>
 
         <!-- Phase 6: recovers a live session (restarts the notification)
@@ -130,7 +130,7 @@
         <receiver
             android:name=".BootReceiver"
             android:enabled="true"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>

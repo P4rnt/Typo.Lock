@@ -23,7 +23,11 @@ class BootReceiver : BroadcastReceiver() {
         val session = app.sessionStore.load()
         if (session != null && session.endsAt > System.currentTimeMillis()) {
             Log.i(TAG, "Recovering live session ${session.sessionId} after reboot")
-            SessionForegroundService.start(context, session)
+            // Android 12+ (API 31+) restricts starting FGS from the background;
+            // a denied restart must never crash boot handling — the Auto-Block
+            // reschedule below has to run regardless.
+            runCatching { SessionForegroundService.start(context, session) }
+                .onFailure { Log.w(TAG, "Could not restart session FGS after reboot", it) }
         }
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching { app.plannerRepository.rescheduleAutoBlocks() }
