@@ -7,6 +7,7 @@ import com.typolock.data.focus.FocusRepositoryImpl
 import com.typolock.data.habit.HabitRepositoryImpl
 import com.typolock.data.notes.NoteRepositoryImpl
 import com.typolock.data.profile.ProfileRepositoryImpl
+import com.typolock.data.widget.WidgetRefreshScheduler
 import com.typolock.data.planner.PlannerRepositoryImpl
 import com.typolock.data.seed.DatabaseSeeder
 import com.typolock.database.ALL_MIGRATIONS
@@ -29,7 +30,7 @@ import kotlinx.coroutines.launch
  */
 class TypoLockApplication : Application(), com.typolock.data.session.AppServices {
 
-    val database: TypoLockDatabase by lazy {
+    override val database: TypoLockDatabase by lazy {
         Room.databaseBuilder(this, TypoLockDatabase::class.java, TypoLockDatabase.DATABASE_NAME)
             .addMigrations(*ALL_MIGRATIONS)
             .build()
@@ -55,8 +56,8 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
         ProfileRepositoryImpl(database, settingsRepository)
     }
 
-    val habitRepository: HabitRepository by lazy {
-        HabitRepositoryImpl(database)
+    override val habitRepository: HabitRepository by lazy {
+        HabitRepositoryImpl(this, database)
     }
 
     val sessionStore: com.typolock.platform.SessionStore by lazy {
@@ -75,6 +76,8 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
             DatabaseSeeder(database.modeDao(), database.allowlistDao()).seedIfNeeded()
             // Phase 8: (re)schedule future Auto-Block alarms on every start.
             runCatching { plannerRepository.rescheduleAutoBlocks() }
+            // Phase 11: keep home-screen widgets fresh (15-min periodic refresh).
+            runCatching { WidgetRefreshScheduler.enqueue(this@TypoLockApplication) }
         }
     }
 }

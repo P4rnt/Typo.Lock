@@ -34,4 +34,7 @@ interface PlannerEventDao {
 
     @Query("DELETE FROM planner_events")
     suspend fun clearAll()
+
+    @Query("SELECT * FROM planner_events WHERE endAt > :now ORDER BY startAt ASC LIMIT 1")
+    suspend fun getNextUpcoming(now: Long): PlannerEvent?
 }

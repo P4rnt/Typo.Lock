@@ -12,6 +12,7 @@ import com.typolock.domain.model.FrictionType
 import com.typolock.domain.model.Settings
 import com.typolock.domain.model.SoundPack
 import com.typolock.domain.model.ThemeMode
+import com.typolock.domain.model.WidgetStyle
 import com.typolock.domain.repository.ProfileRepository
 import com.typolock.domain.repository.SettingsRepository
 import com.typolock.platform.PermissionChecker
@@ -65,6 +66,8 @@ class SettingsViewModel(
         update { it.copy(parachutesPerMonth = count.coerceIn(1, 5)) }
 
     fun setThemeMode(mode: ThemeMode) = update { it.copy(themeMode = mode) }
+
+    fun setWidgetStyle(style: WidgetStyle) = update { it.copy(widgetStyle = style) }
 
     fun setHaptics(enabled: Boolean) = update { it.copy(hapticsEnabled = enabled) }
 

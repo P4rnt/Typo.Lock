@@ -1,5 +1,7 @@
 package com.typolock.data.habit
 
+import android.content.Context
+import com.typolock.data.widget.WidgetUpdater
 import com.typolock.database.TypoLockDatabase
 import com.typolock.database.entity.Habit as HabitEntity
 import com.typolock.database.entity.HabitLog as HabitLogEntity
@@ -12,8 +14,11 @@ import kotlinx.coroutines.flow.map
 
 /** Room-backed [HabitRepository]. */
 class HabitRepositoryImpl(
+    context: Context,
     private val database: TypoLockDatabase,
 ) : HabitRepository {
+
+    private val appContext: Context = context.applicationContext
 
     override fun observeActiveHabits(): Flow<List<Habit>> =
         database.habitDao().observeActive().map { list -> list.map { it.toDomain() } }
@@ -59,6 +64,7 @@ class HabitRepositoryImpl(
             )
             true
         }
+        WidgetUpdater.updateHabitWidgets(appContext)
     }
 
     override suspend fun setTodayValue(habitId: Long, localDate: String, value: Int) {
@@ -77,6 +83,7 @@ class HabitRepositoryImpl(
                 ),
             )
         }
+        WidgetUpdater.updateHabitWidgets(appContext)
     }
 
     override suspend fun getTodayLog(habitId: Long, localDate: String): HabitLog? =

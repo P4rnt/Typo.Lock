@@ -15,6 +15,7 @@ import com.typolock.domain.model.FrictionType
 import com.typolock.domain.model.Settings
 import com.typolock.domain.model.SoundPack
 import com.typolock.domain.model.ThemeMode
+import com.typolock.domain.model.WidgetStyle
 import com.typolock.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -65,6 +66,7 @@ class SettingsRepositoryImpl(
         private val KEY_DEFAULT_DURATION = intPreferencesKey("default_duration_min")
         private val KEY_DEFAULT_MODE = stringPreferencesKey("default_mode_id")
         private val KEY_USER_NAME = stringPreferencesKey("user_name")
+        private val KEY_WIDGET_STYLE = stringPreferencesKey("widget_style")
 
         private fun decode(prefs: Preferences): Settings = Settings(
             themeMode = prefs[KEY_THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
@@ -80,6 +82,7 @@ class SettingsRepositoryImpl(
             defaultModeId = prefs[KEY_DEFAULT_MODE] ?: "study",
             parachutesPerMonth = prefs[KEY_PARACHUTES] ?: 2,
             userName = prefs[KEY_USER_NAME] ?: "",
+            widgetStyle = prefs[KEY_WIDGET_STYLE]?.let { runCatching { WidgetStyle.valueOf(it) }.getOrNull() } ?: WidgetStyle.PAPER,
         )
 
         private fun encode(prefs: MutablePreferences, settings: Settings) {
@@ -96,6 +99,7 @@ class SettingsRepositoryImpl(
             prefs[KEY_DEFAULT_DURATION] = settings.defaultDurationMin
             prefs[KEY_DEFAULT_MODE] = settings.defaultModeId
             prefs[KEY_USER_NAME] = settings.userName
+            prefs[KEY_WIDGET_STYLE] = settings.widgetStyle.name
         }
     }
 }

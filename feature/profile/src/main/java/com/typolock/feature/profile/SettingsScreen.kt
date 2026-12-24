@@ -58,6 +58,7 @@ import com.typolock.designsystem.icons.Moon
 import com.typolock.designsystem.icons.Plus
 import com.typolock.designsystem.icons.ShieldCheck
 import com.typolock.designsystem.icons.Smartphone
+import com.typolock.designsystem.icons.Sparkles
 import com.typolock.designsystem.icons.Trash
 import com.typolock.designsystem.icons.Volume2
 import com.typolock.designsystem.icons.Wind
@@ -69,6 +70,7 @@ import com.typolock.designsystem.theme.Wordmark
 import com.typolock.domain.model.FrictionType
 import com.typolock.domain.model.SoundPack
 import com.typolock.domain.model.ThemeMode
+import com.typolock.domain.model.WidgetStyle
 import com.typolock.platform.PermissionIntents
 import kotlinx.coroutines.launch
 import java.io.File
@@ -99,6 +101,7 @@ fun SettingsScreen(
     var showPermissionsDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showHelpDialog by remember { mutableStateOf(false) }
+    var showWidgetStyleDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.refreshPermissions() }
     LaunchedEffect(showPermissionsDialog) {
@@ -245,6 +248,14 @@ fun SettingsScreen(
                     value = themeLabel(settings.themeMode),
                     trailing = { ChevronTrailing() },
                     onClick = { showThemeDialog = true },
+                )
+                RowDivider()
+                SettingRow(
+                    icon = Sparkles,
+                    title = "Widget style",
+                    value = widgetStyleLabel(settings.widgetStyle),
+                    trailing = { ChevronTrailing() },
+                    onClick = { showWidgetStyleDialog = true },
                 )
             }
 
@@ -442,6 +453,20 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(onClick = { showSoundDialog = false }) { Text("Theek hai") }
             },
+        )
+    }
+
+    if (showWidgetStyleDialog) {
+        ChoiceDialog(
+            title = "Widget style",
+            options = WidgetStyle.entries.map { style ->
+                widgetStyleLabel(style) to (settings.widgetStyle == style)
+            },
+            onPick = { index ->
+                viewModel.setWidgetStyle(WidgetStyle.entries[index])
+                showWidgetStyleDialog = false
+            },
+            onDismiss = { showWidgetStyleDialog = false },
         )
     }
 
@@ -745,6 +770,12 @@ private fun ChoiceDialog(
 private fun frictionLabel(type: FrictionType): String = when (type) {
     FrictionType.BREATHING -> "Breathing"
     FrictionType.MATH -> "Math"
+}
+
+private fun widgetStyleLabel(style: WidgetStyle): String = when (style) {
+    WidgetStyle.PAPER -> "Paper"
+    WidgetStyle.CARBON -> "Carbon"
+    WidgetStyle.ORANGE -> "Orange"
 }
 
 private fun themeLabel(mode: ThemeMode): String = when (mode) {

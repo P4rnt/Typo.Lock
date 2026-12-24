@@ -1,6 +1,8 @@
 package com.typolock.data.session
 
+import com.typolock.database.TypoLockDatabase
 import com.typolock.domain.repository.FocusRepository
+import com.typolock.domain.repository.HabitRepository
 import com.typolock.domain.repository.NoteRepository
 import com.typolock.domain.repository.ProfileRepository
 import com.typolock.domain.repository.PlannerRepository
@@ -18,4 +20,6 @@ interface AppServices {
     val plannerRepository: PlannerRepository
     val noteRepository: NoteRepository
     val profileRepository: ProfileRepository
+    val habitRepository: HabitRepository
+    val database: TypoLockDatabase
 }

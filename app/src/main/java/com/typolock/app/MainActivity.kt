@@ -26,6 +26,7 @@ import com.typolock.app.ui.components.BottomNavBar
 import com.typolock.app.ui.navigation.AppRoute
 import com.typolock.designsystem.theme.TypoLockDarkTheme
 import com.typolock.designsystem.theme.TypoLockLightTheme
+import com.typolock.data.widget.EXTRA_OPEN_NOTE_ID
 
 /**
  * Phase 2 navigation shell host. 4 tabs + Profile detail.
@@ -79,6 +80,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun TypoLockNavHost() {
     val navController: NavHostController = rememberNavController()
+
+    // Phase 11: Quote widget deep link (tap = new note).
+    LaunchedEffect(Unit) {
+        val noteId = intent.getLongExtra(EXTRA_OPEN_NOTE_ID, -1L)
+        if (noteId > 0L) {
+            navController.navigate(AppRoute.NoteEditor(noteId)) {
+                launchSingleTop = true
+            }
+        }
+    }
     var selectedTab by remember { mutableStateOf<AppRoute>(AppRoute.Focus) }
     var isProfileVisible by remember { mutableStateOf(false) }
 

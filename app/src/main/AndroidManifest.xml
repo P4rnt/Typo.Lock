@@ -83,6 +83,51 @@
         <!-- Phase 6: recovers a live session (restarts the notification)
              after reboot. -->
         <receiver
+            android:name="com.typolock.data.widget.FocusWidgetReceiver"
+            android:exported="true"
+            android:label="TypoLock Focus">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/focus_widget_info" />
+        </receiver>
+        <receiver
+            android:name="com.typolock.data.widget.HabitsWidgetReceiver"
+            android:exported="true"
+            android:label="TypoLock Habits">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/habits_widget_info" />
+        </receiver>
+        <receiver
+            android:name="com.typolock.data.widget.StreakWidgetReceiver"
+            android:exported="true"
+            android:label="TypoLock Streak">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/streak_widget_info" />
+        </receiver>
+        <receiver
+            android:name="com.typolock.data.widget.QuoteWidgetReceiver"
+            android:exported="true"
+            android:label="TypoLock Quote">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quote_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".BootReceiver"
             android:enabled="true"
             android:exported="false">

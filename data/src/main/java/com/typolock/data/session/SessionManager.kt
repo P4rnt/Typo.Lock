@@ -1,5 +1,7 @@
 package com.typolock.data.session
 
+import com.typolock.data.widget.WidgetUpdater
+
 import android.content.Context
 import com.typolock.database.TypoLockDatabase
 import com.typolock.database.entity.FocusSession
@@ -73,6 +75,7 @@ class SessionManager(
         )
         sessionStore.save(session)
         SessionForegroundService.start(context, session)
+        WidgetUpdater.updateAll(context)
         session
     }
 
@@ -119,6 +122,7 @@ class SessionManager(
         }
 
         sessionStore.clear()
+        WidgetUpdater.updateAll(context)
         SessionForegroundService.stop(context)
 
         SessionSummary(

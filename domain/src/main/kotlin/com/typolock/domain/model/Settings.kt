@@ -5,6 +5,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 enum class SoundPack { CLASSIC, SOFT, MECHANICAL }
 
+enum class WidgetStyle { PAPER, CARBON, ORANGE }
+
 enum class FrictionType { BREATHING, MATH }
 
 enum class AppLanguage { EN, HINGLISH, HINDI }
@@ -26,4 +28,6 @@ data class Settings(
     val parachutesPerMonth: Int = 2,
     /** Display name on the Profile (S15); blank shows a placeholder identity. */
     val userName: String = "",
+    /** Home-screen widget color style (S17, Phase 11). */
+    val widgetStyle: WidgetStyle = WidgetStyle.PAPER,
 )

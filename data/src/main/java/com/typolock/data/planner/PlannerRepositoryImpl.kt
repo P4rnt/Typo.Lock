@@ -1,5 +1,7 @@
 package com.typolock.data.planner
 
+import com.typolock.data.widget.WidgetUpdater
+
 import android.content.Context
 import com.typolock.database.TypoLockDatabase
 import com.typolock.database.entity.PlannerEvent as PlannerEventEntity
@@ -45,12 +47,14 @@ class PlannerRepositoryImpl(
         } else {
             AutoBlockScheduler.cancel(context, saved.id)
         }
+        WidgetUpdater.updateFocusWidget(context)
         saved
     }
 
     override suspend fun delete(id: Long) = withContext(Dispatchers.IO) {
         dao.deleteById(id)
         AutoBlockScheduler.cancel(context, id)
+        WidgetUpdater.updateFocusWidget(context)
     }
 
     override suspend fun rescheduleAutoBlocks() = withContext(Dispatchers.IO) {
