@@ -355,6 +355,7 @@ fun SettingsScreen(
                     title = "Import backup",
                     value = "JSON backup se restore (replace)",
                     onClick = { importLauncher.launch(arrayOf("application/json")) },
+                    trailing = {},
                 )
                 RowDivider()
                 SettingRow(
