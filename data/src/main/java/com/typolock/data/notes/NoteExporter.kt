@@ -2,8 +2,7 @@ package com.typolock.data.notes
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
+import android.graphics.Canvas
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.StaticLayout
@@ -14,7 +13,6 @@ import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.math.ceil
 
 /**
  * Markdown / PDF rendering + cache-file writing for a single note
@@ -80,27 +78,55 @@ object NoteExporter {
             .build()
 
         val gap = 18f
-        val contentHeight = titleLayout.height + gap + bodyLayout.height
-        val pageContentHeight = pageHeight - margin * 2
-        val pages = maxOf(1, ceil(contentHeight / pageContentHeight).toInt())
 
+        // Manual pagination: draw line by line, rolling to a new page
+        // when the next line would cross the bottom margin.
         val document = PdfDocument()
-        for (page in 0 until pages) {
-            val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, page + 1).create()
-            val pdfPage = document.startPage(pageInfo)
-            val canvas = pdfPage.canvas
-            canvas.save()
-            // Shift the whole document up per page; the page canvas clips
-            // whatever falls outside, which paginates the layouts naturally.
-            canvas.translate(0f, -(page * pageContentHeight))
-            titleLayout.draw(canvas, Path(), Paint(), margin, margin)
-            bodyLayout.draw(canvas, Path(), Paint(), margin, margin + titleLayout.height + gap)
-            canvas.restore()
+        var pageNumber = 1
+        var pdfPage = document.startPage(pageInfo(pageWidth, pageHeight, pageNumber))
+        var canvas = pdfPage.canvas
+        var y = margin
+
+        fun newPage() {
             document.finishPage(pdfPage)
+            pageNumber++
+            pdfPage = document.startPage(pageInfo(pageWidth, pageHeight, pageNumber))
+            canvas = pdfPage.canvas
+            y = margin
         }
+
+        fun drawFlow(layout: StaticLayout, paint: TextPaint) {
+            for (line in 0 until layout.lineCount) {
+                val lineHeight = (layout.getLineBottom(line) - layout.getLineTop(line)).toFloat()
+                if (y + lineHeight > pageHeight - margin) newPage()
+                drawLayoutLine(canvas, layout, line, margin, y, paint)
+                y += lineHeight
+            }
+        }
+
+        drawFlow(titleLayout, titlePaint)
+        y += gap
+        drawFlow(bodyLayout, bodyPaint)
+
+        document.finishPage(pdfPage)
         file.outputStream().use { document.writeTo(it) }
         document.close()
         return file
+    }
+
+    private fun pageInfo(width: Int, height: Int, number: Int): PdfDocument.PageInfo =
+        PdfDocument.PageInfo.Builder(width, height, number).create()
+
+    private fun drawLayoutLine(
+        canvas: Canvas,
+        layout: StaticLayout,
+        line: Int,
+        x: Float,
+        top: Float,
+        paint: TextPaint,
+    ) {
+        val text = layout.text.substring(layout.getLineStart(line), layout.getLineEnd(line))
+        canvas.drawText(text, x, top + layout.getLineBaseline(line), paint)
     }
 
     private fun notesDir(context: Context): File =
