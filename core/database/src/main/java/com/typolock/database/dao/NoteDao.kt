@@ -31,11 +31,6 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE pinned = 1 ORDER BY updatedAt DESC")
     fun observePinned(): Flow<List<Note>>
 
-    // TODO(Phase 9): full-text search via the notes_fts FTS4 index.
-    // Room 2.7.1 KSP query validation fails on FTS tables
-    // ("no such table: notes_fts"), so the query is reintroduced with
-    // the notes feature and validated against a real database.
-
     @Query("DELETE FROM notes")
     suspend fun clearAll()
 }

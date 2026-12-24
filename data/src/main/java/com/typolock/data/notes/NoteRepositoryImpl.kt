@@ -47,18 +47,16 @@ class NoteRepositoryImpl(
     override suspend fun searchIds(query: String): Set<Long> {
         val match = NoteText.buildFtsMatchQuery(query) ?: return emptySet()
         return withContext(Dispatchers.IO) {
-            runCatching {
-                val ids = mutableSetOf<Long>()
-                database.openHelper.readableDatabase
-                    .query(
-                        "SELECT rowid FROM notes_fts WHERE notes_fts MATCH ?",
-                        arrayOf<Any?>(match),
-                    )
-                    .use { cursor ->
-                        while (cursor.moveToNext()) ids += cursor.getLong(0)
-                    }
-                ids
-            }.getOrDefault(emptySet())
+            val ids = mutableSetOf<Long>()
+            database.openHelper.readableDatabase
+                .query(
+                    "SELECT rowid FROM notes_fts WHERE notes_fts MATCH ?",
+                    arrayOf<Any?>(match),
+                )
+                .use { cursor ->
+                    while (cursor.moveToNext()) ids += cursor.getLong(0)
+                }
+            ids
         }
     }
 
