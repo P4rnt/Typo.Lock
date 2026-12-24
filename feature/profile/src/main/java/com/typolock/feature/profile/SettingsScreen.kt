@@ -135,7 +135,8 @@ fun SettingsScreen(
                 }
             }
         }
-    }    var showBatteryGuide by remember { mutableStateOf(false) }
+    }
+    var showBatteryGuide by remember { mutableStateOf(false) }
 
     val detectedBrand = remember {
         detectBatteryBrand(Build.MANUFACTURER, Build.BRAND)
