@@ -394,7 +394,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 ---
 
-### PHASE 10 — Profile / Tower / Share + Settings (Week 9–10)
+### PHASE 10 — Profile / Tower / Share + Settings (Week 9–10) ✅ DONE (commit `86cef38`, CI green)
 
 **Screens:** S15 Profile & Tower · S16 Settings.
 
@@ -412,6 +412,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 **Done criteria:** Tower floors session count ke barabar; share card 9:16 mein generate hota hai; Export JSON download + Delete confirm ke saath data mitaata hai.
 **Tests:** Stats calculation test (hours saved = completed session minutes), export/import round-trip test.
+**Build notes (actual):** S15 — identity card (initials avatar, naam edit pencil se, level badge Novice/Focused/Monk/Zen Master floors thresholds par, weekly hours + next-level progress bar), Tower hero (last-14 window, 40ms stagger stack, "+N purani floors"), **9:16 share card** Bitmap 1080×1920 par direct-draw (dark ink, tower blocks, stats, watermark bottom-right) → PNG share; stats bento 2×2 (hours/parachutes-left/best-streak/words) 600ms count-up once. Backup card = soft prompt floors ≥ 3 par, action JSON export (Google login Phase 14). S16 — grouped rows (Focus & Blocking · Feel · Privacy & Data · Help · About): Strict confirm dialog + red-tint honesty card, friction/theme/sound choice dialogs, parachutes stepper 1–5, haptics switch, permissions status ("X of 3") + per-permission dialog (Usage/Accessibility/Notifications/Exact alarms), Export (JSON file share), Delete everything (confirm → sab tables + FTS wipe + reseed + settings reset), About mein Wordmark + version badge. Theme wiring: settings.themeMode ab MainActivity mein apply hota hai (System/Light/Dark → TypoLockLight/DarkTheme; circular reveal Phase 12). Tests: ProfileStatsTest (level thresholds, hours=completed minutes, weekly window, parachutes/month, initials) + DtoRoundTripTest (11 entities).
 
 ---
 
