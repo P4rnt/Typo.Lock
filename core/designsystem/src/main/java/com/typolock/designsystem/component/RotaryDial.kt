@@ -22,10 +22,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.RangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.rangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -97,8 +97,8 @@ fun RotaryDial(
             .semantics(mergeDescendants = true) {
                 contentDescription =
                     "Focus duration $snapped minutes. Drag the dial, or use the actions to change by 5 minutes."
-                rangeInfo = RangeInfo(
-                    value = snapped.toFloat(),
+                progressBarRangeInfo = ProgressBarRangeInfo(
+                    current = snapped.toFloat(),
                     range = DIAL_MIN_MINUTES.toFloat()..DIAL_MAX_MINUTES.toFloat(),
                     steps = (DIAL_MAX_MINUTES - DIAL_MIN_MINUTES) / DIAL_STEP_MINUTES,
                 )
