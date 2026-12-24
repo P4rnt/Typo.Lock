@@ -49,4 +49,4 @@ App ID: `com.typolock.app` · minSdk 26 · targetSdk 36 (API 36 since Phase 13).
 
 - Release signing reads from git-ignored `local.properties` — no keystore is ever committed.
 - CI (`.github/workflows/ci.yml`) builds the debug APK, runs lint and unit tests on every push/PR.
-- Tagged/manual releases publish a signed APK on GitHub Releases and retain the signed AAB + mapping as workflow artifacts.
+- Tagged/manual releases always build a debug APK artifact; signed APK/AAB publishing is enabled after release-signing secrets are configured.
