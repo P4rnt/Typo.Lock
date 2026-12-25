@@ -50,7 +50,7 @@ jobs:
           if [ -z "$APKSIGNER" ]; then echo "::error::apksigner not found (SDK=$SDK)"; exit 1; fi
           OUT="$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk 2>&1)" || { echo "::error::apksigner verify failed: $OUT"; exit 1; }
           echo "$OUT"
-          echo "$OUT" | grep -qi "c46e3b21ac99946f8d5bf77caf3198ad9509ccdbfc07bbb96ab681517ee9811" || { echo "::error::APK signature is NOT the stable demo key. apksigner output: $OUT"; exit 1; }
+          echo "$OUT" | grep -qi "c46e3b21ac99946f8d5bf77caff3198ad9509ccdbfc07bbb96ab681517ee9811" || { echo "::error::APK signature is NOT the stable demo key. apksigner output: $OUT"; exit 1; }
 
       - name: Attach APK to GitHub Release
         env:
