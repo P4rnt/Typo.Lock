@@ -72,8 +72,27 @@ android {
                 keyPassword = signingValue("RELEASE_KEY_PASSWORD", "keystore.alias.password")
             }
         }
+        // Demo signing for sideload (debug) APKs: ONE committed key so every
+        // CI/local build has the same signature and installs as an update
+        // over the previous build. Public by design — see signing/README.md.
+        // The Play Store "release" key above stays secret and separate.
+        create("demo") {
+            storeFile = rootProject.file("signing/demo-debug.p12")
+            storeType = "PKCS12"
+            storePassword = "typolockdemo"
+            keyAlias = "typolock"
+            keyPassword = "typolockdemo"
+        }
     }
     buildTypes {
+        debug {
+            // Attach the demo signature when the committed key is present
+            // (the normal case). Deleting signing/demo-debug.p12 falls back
+            // to AGP's per-machine debug key.
+            if (rootProject.file("signing/demo-debug.p12").exists()) {
+                signingConfig = signingConfigs.getByName("demo")
+            }
+        }
         release {
             // Phase 13: R8 + resource shrinking for store builds.
             // CI assembles an unsigned release every push to prove the

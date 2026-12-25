@@ -36,24 +36,21 @@ jobs:
       - name: Build debug APK (stable demo signature)
         run: |
           set -o pipefail
-          # signing/demo-debug.p12 is a DEMO key committed on purpose so every
-          # sideload APK carries the SAME signature and installs as an update
-          # over the previous build (per-runner debug keys caused
-          # "app not installed" conflicts). It is NOT the Play Store key —
-          # signed releases use release.yml with the secret keystore.
-          ./gradlew :app:assembleDebug --stacktrace \
-            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/signing/demo-debug.p12" \
-            -Pandroid.injected.signing.store.password=typolockdemo \
-            -Pandroid.injected.signing.key.alias=typolock \
-            -Pandroid.injected.signing.key.password=typolockdemo 2>&1 | tee apk-build.log
+          # Debug builds are signed with the committed demo key via the
+          # "demo" signingConfig in app/build.gradle.kts (signing/README.md),
+          # so every sideload APK installs as an update over the previous one.
+          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee apk-build.log
 
       - name: Verify stable demo signature
         run: |
-          set -euo pipefail
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          OUT="$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk)"
+          set -uo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER="$(find "$SDK/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)"
+          [ -z "$APKSIGNER" ] && APKSIGNER="$(command -v apksigner || true)"
+          if [ -z "$APKSIGNER" ]; then echo "::error::apksigner not found (SDK=$SDK)"; exit 1; fi
+          OUT="$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk 2>&1)" || { echo "::error::apksigner verify failed: $OUT"; exit 1; }
           echo "$OUT"
-          echo "$OUT" | grep -qi "c46e3b21ac99946f8d5bf77caf3198ad9509ccdbfc07bbb96ab681517ee9811"
+          echo "$OUT" | grep -qi "c46e3b21ac99946f8d5bf77caf3198ad9509ccdbfc07bbb96ab681517ee9811" || { echo "::error::APK signature is NOT the stable demo key. apksigner output: $OUT"; exit 1; }
 
       - name: Attach APK to GitHub Release
         env:
