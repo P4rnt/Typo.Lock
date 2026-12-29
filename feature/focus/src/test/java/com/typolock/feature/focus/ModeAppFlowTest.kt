@@ -5,8 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -21,7 +20,7 @@ class ModeAppFlowTest {
         var allowlistSubscriptions = 0
         var blocklistSubscriptions = 0
 
-        backgroundScope.launch {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             observeModeApps(
                 selectedModeId = state.map { it.selectedModeId },
                 allowlistFor = {
@@ -41,15 +40,12 @@ class ModeAppFlowTest {
                 }
             }
         }
-        runCurrent()
-        advanceUntilIdle()
 
         assertEquals(1, allowlistSubscriptions)
         assertEquals(1, blocklistSubscriptions)
 
         repeat(3) { index ->
             allowlist.value = allowlist.value + AppEntry("example.$index", "App $index")
-            advanceUntilIdle()
         }
 
         assertEquals(1, allowlistSubscriptions)
