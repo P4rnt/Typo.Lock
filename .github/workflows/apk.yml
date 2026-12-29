@@ -103,5 +103,5 @@ jobs:
             gh release upload "$TAG" typolock.apk --clobber
             gh release edit "$TAG" --notes "$NOTES"
           else
-            gh release create "$TAG" typolock.apk --title "TYPO·LOCK v${VERSION} (APK)" --notes "$NOTES"
+            gh release create "$TAG" typolock.apk --target "$GITHUB_SHA" --title "TYPO·LOCK v${VERSION} (APK)" --notes "$NOTES"
           fi
