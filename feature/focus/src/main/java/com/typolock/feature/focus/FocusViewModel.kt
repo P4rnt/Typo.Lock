@@ -10,11 +10,17 @@ import com.typolock.domain.model.AppEntry
 import com.typolock.domain.model.FocusMode
 import com.typolock.domain.repository.FocusRepository
 import com.typolock.domain.repository.SettingsRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -29,6 +35,11 @@ data class FocusUiState(
 ) {
     val selectedMode: FocusMode? get() = modes.firstOrNull { it.id == selectedModeId }
 }
+
+internal data class ModeAppContents(
+    val allowlist: List<AppEntry>,
+    val blocklist: List<AppEntry>,
+)
 
 /**
  * Focus Home state (Phase 5, S04). Modes / allowlist / blocklist come
@@ -67,18 +78,22 @@ class FocusViewModel(
             }
         }
         viewModelScope.launch {
-            _state.collectLatest { state ->
-                val modeId = state.selectedModeId ?: return@collectLatest
-                focusRepository.observeAllowlist(modeId).collectLatest { entries ->
-                    _state.update { it.copy(allowlist = entries) }
-                }
-            }
-        }
-        viewModelScope.launch {
-            _state.collectLatest { state ->
-                val modeId = state.selectedModeId ?: return@collectLatest
-                focusRepository.observeBlocklist(modeId).collectLatest { entries ->
-                    _state.update { it.copy(blocklist = entries) }
+            observeModeApps(
+                selectedModeId = _state.map { it.selectedModeId },
+                allowlistFor = focusRepository::observeAllowlist,
+                blocklistFor = focusRepository::observeBlocklist,
+            ).collect { contents ->
+                _state.update { current ->
+                    if (current.allowlist == contents.allowlist &&
+                        current.blocklist == contents.blocklist
+                    ) {
+                        current
+                    } else {
+                        current.copy(
+                            allowlist = contents.allowlist,
+                            blocklist = contents.blocklist,
+                        )
+                    }
                 }
             }
         }
@@ -183,3 +198,28 @@ class FocusViewModel(
         }
     }
 }
+
+/**
+ * Watches only the selected mode, not the whole UI state. Room emits a new
+ * list whenever allowlist/blocklist changes; feeding that list back into
+ * the same state must not subscribe to the repository again and again.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun observeModeApps(
+    selectedModeId: Flow<String?>,
+    allowlistFor: (String) -> Flow<List<AppEntry>>,
+    blocklistFor: (String) -> Flow<List<AppEntry>>,
+): Flow<ModeAppContents> = selectedModeId
+    .distinctUntilChanged()
+    .flatMapLatest { modeId ->
+        if (modeId == null) {
+            flowOf(ModeAppContents(emptyList(), emptyList()))
+        } else {
+            combine(
+                allowlistFor(modeId),
+                blocklistFor(modeId),
+            ) { allowlist, blocklist ->
+                ModeAppContents(allowlist, blocklist)
+            }
+        }
+    }
