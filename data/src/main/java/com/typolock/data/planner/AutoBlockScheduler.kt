@@ -62,13 +62,22 @@ object AutoBlockScheduler {
     /** Schedule one instant: exact alarm when allowed, else WorkManager. */
     private fun scheduleOne(context: Context, eventId: Long, triggerAt: Long, action: String) {
         val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
-        val exactAllowed = manager?.canScheduleExactAlarms() ?: false
+        // canScheduleExactAlarms() and setExactAndAllowWhileIdle() are newer
+        // APIs. Older devices use setExact(), while newer devices may need the
+        // WorkManager fallback when exact alarms are not allowed.
+        val exactAllowed = manager != null &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms())
         if (exactAllowed && manager != null) {
-            manager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                triggerAt,
-                pendingIntent(eventId, action),
-            )
+            val pending = pendingIntent(eventId, action)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                manager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    pending,
+                )
+            } else {
+                manager.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+            }
         } else {
             // Fallback: WorkManager fires within minutes of the trigger.
             val delay = (triggerAt - System.currentTimeMillis()).coerceAtLeast(0)
@@ -96,11 +105,13 @@ object AutoBlockScheduler {
         val base = appContext ?: error("AutoBlockScheduler.bind() not called")
         // Distinct requestCodes per action so start + reminder don't collide.
         val requestCode = if (action == ACTION_START) eventId.toInt() else (eventId + 1_000_000).toInt()
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         return PendingIntent.getBroadcast(
             base,
             requestCode,
             Intent(action).putExtra(EXTRA_EVENT_ID, eventId),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            flags,
         )
     }
 

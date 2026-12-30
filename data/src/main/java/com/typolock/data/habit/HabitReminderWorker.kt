@@ -28,7 +28,8 @@ class HabitReminderWorker(
     }
 
     private fun postNotification(habitId: Long, title: String) {
-        val manager = applicationContext.getSystemService(NotificationManager::class.java)
+        val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             manager.getNotificationChannel(CHANNEL_ID) == null
         ) {
@@ -41,11 +42,13 @@ class HabitReminderWorker(
             setPackage(applicationContext.packageName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         val pending = PendingIntent.getActivity(
             applicationContext,
             habitId.toInt(),
             launch,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            flags,
         )
         manager.notify(
             (habitId + 5000).toInt(),
