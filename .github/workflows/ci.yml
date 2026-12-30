@@ -77,11 +77,6 @@ jobs:
                 echo "::error::LINT-REPORT: $line"
               done || true
             fi
-            # Keep the underlying Gradle exception visible in check annotations;
-            # the normal lint summary alone often hides a unit-test model error.
-            grep -nE -A30 -B8 'generateDebugUnitTestLintModel|What went wrong:|Caused by:|Exception|error:' lint.log | head -140 | while IFS= read -r line; do
-              echo "::error::LINT-CONTEXT: $line"
-            done || true
           fi
           if [ -f build.log ]; then
             grep -nE "^e: |^> Task .*FAILED|What went wrong:|^error:|Caused by:" build.log | head -60 | while IFS= read -r line; do
