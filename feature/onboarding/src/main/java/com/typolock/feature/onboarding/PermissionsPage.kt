@@ -150,7 +150,7 @@ fun PermissionsPage(
         }
 
         Spacer(modifier = Modifier.height(Spacing.xl))
-        SectionLabel("REQUIRED · BLOCKING")
+        SectionLabel("ACCESS STATUS")
         Spacer(modifier = Modifier.height(Spacing.sm))
         PermissionRow(
             icon = ChartColumn,
@@ -242,10 +242,12 @@ fun PermissionsPage(
             TypoTextButton(
                 text = "Enable permissions for app blocking",
                 onClick = {
-                    when {
-                        !status.usageAccess -> PermissionIntents.usageAccess(context)
-                        !status.accessibility -> showDisclosure = true
-                        else -> onFinish()
+                    // Usage Access is optional (stats only). Do not send users
+                    // there before the actual blocker permission.
+                    if (!status.accessibility) {
+                        showDisclosure = true
+                    } else {
+                        onFinish()
                     }
                 },
             )
