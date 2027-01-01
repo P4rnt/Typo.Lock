@@ -75,7 +75,10 @@ class MainActivity : ComponentActivity() {
                                     application.settingsRepository,
                                 ),
                             )
-                        com.typolock.feature.onboarding.OnboardingScreen(onboardingViewModel)
+                        com.typolock.feature.onboarding.OnboardingScreen(
+                            viewModel = onboardingViewModel,
+                            guideVideoResId = R.raw.permission_guide,
+                        )
                     }
                     else -> TypoLockNavHost(openNoteId = intent.getLongExtra(EXTRA_OPEN_NOTE_ID, -1L))
                 }
@@ -151,6 +154,7 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                         navController.navigate(AppRoute.Profile)
                     },
                     onTowerClick = { /* Phase 10: Tower */ },
+                    guideVideoResId = R.raw.permission_guide,
                 )
             }
             composable<AppRoute.Habits>(

@@ -11,7 +11,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,9 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -50,16 +47,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.typolock.designsystem.component.TypoLockLogo
 import com.typolock.designsystem.icons.CalendarDays
 import com.typolock.designsystem.icons.CircleCheck
 import com.typolock.designsystem.icons.NotebookPen
 import com.typolock.designsystem.icons.Timer
-import com.typolock.designsystem.theme.BrandMarkKeycap
-import com.typolock.designsystem.theme.BrandMarkRim
-import com.typolock.designsystem.theme.BrandMarkPlate
-import com.typolock.designsystem.theme.BrandMarkLock
-import com.typolock.designsystem.theme.BrandMarkCursor
 import com.typolock.designsystem.theme.CarbonInk
+import com.typolock.designsystem.theme.InkBlack
 import com.typolock.designsystem.theme.JetBrainsMono
 import com.typolock.designsystem.theme.MutedSlate
 import com.typolock.designsystem.theme.NeonOrange
@@ -136,8 +130,8 @@ fun CinematicReveal(
         if (full) {
             delay(200)
             showTagline = true
-            // The tagline types at 28ms per character (~1.1s). Keep the
-            // reveal alive until the complete sentence and cursor are visible.
+            // Keep the reveal alive until the complete typewriter sentence
+            // and cursor are visible (main's startup timing safeguard).
             delay(1_200)
             showPillars = true
             delay(420)
@@ -220,7 +214,7 @@ fun CinematicReveal(
 private fun Modifier.graphicsLayerScale(scale: Float): Modifier =
     this.graphicsLayer { scaleX = scale; scaleY = scale }
 
-/** Animated brand mark: tactile keycap, inset plate and lock with an orange keyhole. */
+/** Animated brand mark shared by the cinematic reveal and the launcher. */
 @Composable
 private fun AnimatedLogo(
     keyScale: Float,
@@ -228,63 +222,15 @@ private fun AnimatedLogo(
     cursorAlpha: Float,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    TypoLockLogo(
         modifier = modifier.graphicsLayerScale(keyScale),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val c = center
-            val unit = size.minDimension
-            val outerHalf = unit * 0.38f
-            val outerTop = Offset(c.x - outerHalf, c.y - outerHalf)
-            val outerSize = androidx.compose.ui.geometry.Size(outerHalf * 2, outerHalf * 2)
-            val outerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.14f)
-
-            drawRoundRect(
-                color = BrandMarkKeycap,
-                topLeft = Offset(outerTop.x, outerTop.y + unit * 0.025f),
-                size = outerSize,
-                cornerRadius = outerRadius,
-            )
-            drawRoundRect(
-                color = BrandMarkRim,
-                topLeft = Offset(outerTop.x + unit * 0.035f, outerTop.y + unit * 0.035f),
-                size = androidx.compose.ui.geometry.Size(outerSize.width - unit * 0.07f, outerSize.height - unit * 0.07f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.115f),
-            )
-            drawRoundRect(
-                color = BrandMarkPlate,
-                topLeft = Offset(outerTop.x + unit * 0.105f, outerTop.y + unit * 0.105f),
-                size = androidx.compose.ui.geometry.Size(outerSize.width - unit * 0.21f, outerSize.height - unit * 0.21f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.085f),
-            )
-
-            val bodyW = unit * 0.34f
-            val bodyH = unit * 0.245f
-            val bodyTop = c.y + unit * 0.015f
-            drawRoundRect(
-                color = BrandMarkLock,
-                topLeft = Offset(c.x - bodyW / 2, bodyTop),
-                size = androidx.compose.ui.geometry.Size(bodyW, bodyH),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.055f),
-            )
-            drawArc(
-                color = BrandMarkLock,
-                startAngle = 180f - shackleRotationDeg,
-                sweepAngle = 180f,
-                useCenter = false,
-                topLeft = Offset(c.x - bodyW * 0.30f, bodyTop - bodyW * 0.43f),
-                size = androidx.compose.ui.geometry.Size(bodyW * 0.60f, bodyW * 0.52f),
-                style = Stroke(width = unit * 0.052f, cap = StrokeCap.Round),
-            )
-            drawRoundRect(
-                color = BrandMarkCursor.copy(alpha = cursorAlpha),
-                topLeft = Offset(c.x - unit * 0.018f, bodyTop + bodyH * 0.25f),
-                size = androidx.compose.ui.geometry.Size(unit * 0.036f, bodyH * 0.50f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.018f),
-            )
-        }
-    }
+        keyScale = 1f,
+        shackleRotationDeg = shackleRotationDeg,
+        cursorAlpha = cursorAlpha,
+        innerColor = Color.White,
+        lockColor = InkBlack,
+        cursorColor = SignalOrange,
+    )
 }
 
 /** Wordmark letters stagger in, 40ms apart. The dot is always orange. */

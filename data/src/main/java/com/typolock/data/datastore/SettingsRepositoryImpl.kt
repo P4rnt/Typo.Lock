@@ -1,6 +1,7 @@
 package com.typolock.data.datastore
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -17,11 +18,11 @@ import com.typolock.domain.model.SoundPack
 import com.typolock.domain.model.ThemeMode
 import com.typolock.domain.model.WidgetStyle
 import com.typolock.domain.repository.SettingsRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.io.IOException
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "typolock_settings",
@@ -36,8 +37,12 @@ class SettingsRepositoryImpl(
 
     override val settings: Flow<Settings> = dataStore.data
         .catch { exception ->
-            if (exception is IOException) emit(emptyPreferences())
-            else throw exception
+            if (exception is CancellationException) throw exception
+            // A damaged preferences file must not prevent the app from opening.
+            // Defaults are used for this session; the next explicit settings
+            // write creates a fresh preferences file.
+            Log.w(TAG, "Could not read settings; using safe defaults", exception)
+            emit(emptyPreferences())
         }
         .map { prefs -> decode(prefs) }
 
@@ -53,6 +58,7 @@ class SettingsRepositoryImpl(
     }
 
     private companion object {
+        private const val TAG = "TypoLockSettings"
         private val KEY_THEME = stringPreferencesKey("theme_mode")
         private val KEY_SOUND_PACK = stringPreferencesKey("sound_pack")
         private val KEY_SOUND_ENABLED = booleanPreferencesKey("sound_enabled")

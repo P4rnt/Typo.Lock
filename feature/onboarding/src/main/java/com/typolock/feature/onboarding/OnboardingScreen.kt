@@ -37,7 +37,10 @@ import com.typolock.designsystem.theme.Spacing
  * Never forced: Skip / Not-now land in Focus Home (timer-only mode).
  */
 @Composable
-fun OnboardingScreen(viewModel: OnboardingViewModel) {
+fun OnboardingScreen(
+    viewModel: OnboardingViewModel,
+    guideVideoResId: Int = 0,
+) {
     val pagerState = rememberPagerState(pageCount = { 3 })
     var selectedGoals by remember { mutableStateOf<Set<String>>(emptySet()) }
     var defaultDurationMin by remember { mutableStateOf(45) }
@@ -84,7 +87,11 @@ fun OnboardingScreen(viewModel: OnboardingViewModel) {
                     strictDefault = strictDefault,
                     onStrictChange = { strictDefault = it },
                 )
-                else -> PermissionsPage(onFinish = ::finish, onNotNow = viewModel::finishSkipping)
+                else -> PermissionsPage(
+                    onFinish = ::finish,
+                    onNotNow = ::finish,
+                    guideVideoResId = guideVideoResId,
+                )
             }
         }
 

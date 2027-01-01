@@ -51,6 +51,7 @@ class SessionManager(
         strict: Boolean,
         allowlist: List<AppEntry>,
         blocklist: List<AppEntry>,
+        blockingEnabled: Boolean = true,
     ): ActiveSession = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         val rowId = database.focusSessionDao().insert(
@@ -74,6 +75,7 @@ class SessionManager(
             strict = strict,
             allowlist = allowlist.map { it.packageName }.toSet(),
             blocklist = blocklist.map { it.packageName }.toSet(),
+            blockingEnabled = blockingEnabled,
         )
         sessionStore.save(session)
         SessionForegroundService.start(context, session)

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +45,7 @@ fun SessionPage(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = Spacing.xl, vertical = Spacing.md),
     ) {
         Text(
@@ -91,7 +94,11 @@ fun SessionPage(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = "Default OFF — session ke beech sirf Parachute se exit",
+                    text = if (strictDefault) {
+                        "ON — blocked app par seedha Lock; exit sirf Parachute se"
+                    } else {
+                        "OFF — blocked app par 5-second Friction Pause"
+                    },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

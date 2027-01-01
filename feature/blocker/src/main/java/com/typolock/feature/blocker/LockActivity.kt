@@ -23,12 +23,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
 import com.typolock.data.session.AppServices
 import com.typolock.data.widget.EXTRA_OPEN_NOTE_ID
 import com.typolock.data.widget.mainActivityIntent
 import com.typolock.designsystem.theme.Motion
 import com.typolock.designsystem.theme.TypoLockDarkTheme
+import com.typolock.platform.PermissionChecker
 import com.typolock.platform.TypoLockAccessibilityService
 import kotlinx.coroutines.launch
 
@@ -43,6 +46,8 @@ import kotlinx.coroutines.launch
  */
 class LockActivity : ComponentActivity() {
 
+    private var blockingAvailable by mutableStateOf(true)
+
     private val viewModel: LockViewModel by viewModels(
         factoryProducer = {
             LockViewModel.Factory(
@@ -56,6 +61,12 @@ class LockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        blockingAvailable = PermissionChecker.checkAll(this).hasBlockingPermissions
+        lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                blockingAvailable = PermissionChecker.checkAll(this).hasBlockingPermissions
+            }
+        })
         // Immersive: hide system bars, reappear only as transient swipe.
         WindowCompat.getInsetsController(window, window.decorView).apply {
             // WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE (= 1)
@@ -64,7 +75,6 @@ class LockActivity : ComponentActivity() {
         }
 
         val blockedPackage = intent.getStringExtra(TypoLockAccessibilityService.EXTRA_PACKAGE_NAME)
-        val strict = intent.getBooleanExtra(TypoLockAccessibilityService.EXTRA_STRICT, true)
 
         setContent {
             TypoLockDarkTheme {
@@ -72,6 +82,7 @@ class LockActivity : ComponentActivity() {
                 val session = state.session
                 val summary = state.summary
                 var revealed by remember { mutableStateOf(false) }
+                var endRequested by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) { revealed = true }
                 AnimatedVisibility(
                     visible = revealed,
@@ -88,13 +99,32 @@ class LockActivity : ComponentActivity() {
                             onWriteBrainDump = { openBrainDump() },
                             onBreak = { finish() },
                         )
+                        session == null && !state.sessionLoaded -> {
+                            // The initial null is only loading state. Do not
+                            // finish before the persisted session is read.
+                            Box(modifier = Modifier.fillMaxSize())
+                        }
                         session == null -> {
-                            // Session already ended (e.g. timer expired while
-                            // navigating here) — never trap the user.
+                            // The stored session is gone or already ended —
+                            // never trap the user after loading completes.
                             LaunchedEffect(Unit) { finish() }
                             Box(modifier = Modifier.fillMaxSize())
                         }
-                        strict -> ActiveLockScreen(
+                        !blockingAvailable || !session.blockingEnabled -> TimerSessionScreen(
+                            session = session,
+                            onComplete = viewModel::completeSession,
+                            onEnd = {
+                                if (!endRequested) {
+                                    endRequested = true
+                                    lifecycleScope.launch {
+                                        viewModel.endSession()
+                                        finish()
+                                    }
+                                }
+                            },
+                            onExit = { finish() },
+                        )
+                        session.strict -> ActiveLockScreen(
                             session = session,
                             towerFloorCount = state.towerFloorCount,
                             parachutesLeft = state.parachutesLeft,
@@ -124,9 +154,11 @@ class LockActivity : ComponentActivity() {
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    // Back must not dismiss the lock. Friction Pause users
-                    // have "Back to focus" on screen; Active Lock users
-                    // wait or use the Parachute.
+                    // Timer-only mode is escapable; the session keeps
+                    // running. Strict/Friction locks remain non-dismissible.
+                    if (!blockingAvailable || viewModel.state.value.session?.blockingEnabled == false) {
+                        finish()
+                    }
                 }
             },
         )

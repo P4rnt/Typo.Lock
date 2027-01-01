@@ -22,4 +22,6 @@ data class ActiveSession(
     val blocklist: Set<String>,
     val distractionCount: Int = 0,
     val parachuteUsed: Boolean = false,
+    /** False for an explicit timer-only session; old saved sessions default to true. */
+    val blockingEnabled: Boolean = true,
 ) : Parcelable

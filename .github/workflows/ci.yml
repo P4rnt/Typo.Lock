@@ -59,9 +59,11 @@ jobs:
             grep -nE "^e: |FAILED|What went wrong:|tests? failed" tests.log | head -40 | while IFS= read -r line; do
               echo "::error::TEST: $line"
             done || true
-            grep -rnE "<failure|<error" --include="TEST-*.xml" */build/test-results/ 2>/dev/null | head -20 | while IFS= read -r line; do
-              echo "::error::TEST-XML: $line"
-            done || true
+            find . -path '*/build/test-results/*' -name 'TEST-*.xml' -print0 2>/dev/null |
+              xargs -0 grep -nE -A12 -B2 '<failure|<error' 2>/dev/null |
+              head -100 | while IFS= read -r line; do
+                echo "::error::TEST-XML: $line"
+              done || true
           fi
           if [ -f lint.log ]; then
             grep -nE "FAILED|Error:|Lint found|What went wrong:" lint.log | head -40 | while IFS= read -r line; do

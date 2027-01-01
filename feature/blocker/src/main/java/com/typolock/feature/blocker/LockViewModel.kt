@@ -26,6 +26,7 @@ data class LockUiState(
     val parachuteLimit: Int = 2,
     val frictionType: String = "breathing",
     val summary: SessionSummary? = null,
+    val sessionLoaded: Boolean = false,
 ) {
     val parachutesLeft: Int get() = (parachuteLimit - parachutesUsedThisMonth).coerceAtLeast(0)
 }
@@ -47,11 +48,15 @@ class LockViewModel(
 
     init {
         viewModelScope.launch {
+            val session = sessionManager.getActiveSession()
+            val towerFloorCount = sessionManager.getTowerFloorCount()
+            val parachutesUsed = sessionManager.getParachutesUsedThisMonth()
             _state.update {
                 it.copy(
-                    session = sessionManager.getActiveSession(),
-                    towerFloorCount = sessionManager.getTowerFloorCount(),
-                    parachutesUsedThisMonth = sessionManager.getParachutesUsedThisMonth(),
+                    session = session,
+                    towerFloorCount = towerFloorCount,
+                    parachutesUsedThisMonth = parachutesUsed,
+                    sessionLoaded = true,
                 )
             }
         }
@@ -75,6 +80,13 @@ class LockViewModel(
         viewModelScope.launch {
             val summary = sessionManager.finalizeSession(SessionEndReason.COMPLETED)
             if (summary != null) _state.update { it.copy(summary = summary) }
+        }
+    }
+
+    /** End a timer-only session without building a floor or auto-ticking a habit. */
+    suspend fun endSession() {
+        withContext(Dispatchers.IO) {
+            sessionManager.finalizeSession(SessionEndReason.ENDED_EARLY)
         }
     }
 

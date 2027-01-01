@@ -1,6 +1,7 @@
 package com.typolock.app
 
 import android.app.Application
+import android.util.Log
 import androidx.room.Room
 import com.typolock.data.datastore.SettingsRepositoryImpl
 import com.typolock.data.focus.FocusRepositoryImpl
@@ -79,11 +80,22 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
     override fun onCreate() {
         super.onCreate()
         scope.launch {
-            DatabaseSeeder(database.modeDao(), database.allowlistDao()).seedIfNeeded()
+            // A background seed failure must not kill the process before the
+            // launcher activity gets a chance to render. Keep the other
+            // optional startup tasks isolated in the same way.
+            runCatching {
+                DatabaseSeeder(database.modeDao(), database.allowlistDao()).seedIfNeeded()
+            }.onFailure { Log.e(TAG, "Could not seed the local database", it) }
             // Phase 8: (re)schedule future Auto-Block alarms on every start.
             runCatching { plannerRepository.rescheduleAutoBlocks() }
+                .onFailure { Log.w(TAG, "Could not reschedule Auto-Block alarms", it) }
             // Phase 11: keep home-screen widgets fresh (15-min periodic refresh).
             runCatching { WidgetRefreshScheduler.enqueue(this@TypoLockApplication) }
+                .onFailure { Log.w(TAG, "Could not schedule widget refresh", it) }
         }
+    }
+
+    private companion object {
+        const val TAG = "TypoLockApp"
     }
 }

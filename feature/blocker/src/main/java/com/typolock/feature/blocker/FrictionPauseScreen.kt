@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -38,8 +37,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.typolock.designsystem.component.TypoLockLogo
 import com.typolock.designsystem.component.TypoPrimaryButton
-import com.typolock.designsystem.icons.Lock
 import com.typolock.designsystem.theme.Motion
 import com.typolock.designsystem.theme.CarbonInk
 import com.typolock.designsystem.theme.CourierPrime
@@ -99,12 +98,7 @@ fun FrictionPauseScreen(
                 .border(1.dp, NeonOrange.copy(alpha = 0.55f), RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = Lock,
-                contentDescription = "App paused",
-                tint = NeonOrange,
-                modifier = Modifier.size(30.dp),
-            )
+            TypoLockLogo(modifier = Modifier.size(44.dp))
         }
         Spacer(modifier = Modifier.height(Spacing.md))
         Text(

@@ -33,7 +33,39 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Resolve APK version
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          RAW="$INPUT_VERSION"
+          if [[ ! "$RAW" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::version must be MAJOR.MINOR.PATCH (for example 1.0.1)"
+            exit 1
+          fi
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$RAW"
+          if (( ${#MAJOR} > 6 || ${#MINOR} > 6 || ${#PATCH} > 6 )); then
+            echo "::error::version components are too large"
+            exit 1
+          fi
+          if (( 10#$MINOR >= 100 || 10#$PATCH >= 100 )); then
+            echo "::error::minor and patch components must be less than 100"
+            exit 1
+          fi
+          CODE=$(( 10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH ))
+          if (( CODE < 1 || CODE > 2100000000 )); then
+            echo "::error::derived versionCode is outside the supported range"
+            exit 1
+          fi
+          echo "name=$RAW" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
       - name: Build debug APK (stable demo signature)
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
           set -o pipefail
           # Debug builds are signed with the committed demo key via the
@@ -55,7 +87,7 @@ jobs:
       - name: Attach APK to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.name }}
         run: |
           set -euo pipefail
           TAG="apk-v${VERSION}"
@@ -64,9 +96,12 @@ jobs:
           cp "$SRC" typolock.apk
           NOTES="TYPO·LOCK v${VERSION} — seedha APK download (zip nahi).
 
-          Install: file download karke phone par open karein; pehli baar 'Install unknown apps' allow karna hoga. Ye debug build hai (testing/demo ke liye) — Play Store wala signed version keystore lagne ke baad aayega. 100% offline, koi login nahi."
+          Install: file download karke phone par open karein; pehli baar 'Install unknown apps' allow karna hoga. Ye debug build hai (testing/demo ke liye) — Play Store wala signed version keystore lagne ke baad aayega. 100% offline, koi login nahi.
+
+          Purana TYPO·LOCK installed hai aur naya APK 'App not installed' kehta hai? Android signature conflict ho sakta hai. Pehle apna data export karein (agar possible ho), phir purana demo build uninstall karke naya APK install karein."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" typolock.apk --clobber
+            gh release edit "$TAG" --notes "$NOTES"
           else
-            gh release create "$TAG" typolock.apk --title "TYPO·LOCK v${VERSION} (APK)" --notes "$NOTES"
+            gh release create "$TAG" typolock.apk --target "$GITHUB_SHA" --title "TYPO·LOCK v${VERSION} (APK)" --notes "$NOTES"
           fi

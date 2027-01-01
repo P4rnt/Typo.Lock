@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 /** Live status of the permissions used by optional blocking features. */
@@ -29,10 +30,10 @@ object BlockerService {
 object PermissionChecker {
 
     fun checkAll(context: Context): PermissionStatus = PermissionStatus(
-        usageAccess = checkUsageAccess(context),
-        accessibility = checkAccessibility(context),
-        notifications = checkNotifications(context),
-        exactAlarms = checkExactAlarms(context),
+        usageAccess = runCatching { checkUsageAccess(context) }.getOrDefault(false),
+        accessibility = runCatching { checkAccessibility(context) }.getOrDefault(false),
+        notifications = runCatching { checkNotifications(context) }.getOrDefault(false),
+        exactAlarms = runCatching { checkExactAlarms(context) }.getOrDefault(false),
     )
 
     private fun checkUsageAccess(context: Context): Boolean {
@@ -68,7 +69,7 @@ object PermissionChecker {
                 android.Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED
         } else {
-            context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+            NotificationManagerCompat.from(context).areNotificationsEnabled()
         }
 
     private fun checkExactAlarms(context: Context): Boolean {
