@@ -39,7 +39,8 @@ you want readable crash stacks later.
 | Debug APK | `./gradlew :app:assembleDebug` | CI every push |
 | Signed release APK | `./gradlew :app:assembleRelease` | Needs release keystore configured |
 | Signed AAB (local) | `./gradlew :app:bundleRelease` | Needs keystore configured |
-| Signed APK + AAB (CI) | push tag `v1.2.3` or manually run `release.yml` | Needs the 4 `RELEASE_*` repo secrets (keystore as base64) |
+| Test/debug APK (CI release workflow) | push tag `v1.2.3` or manually run `release.yml` | Always uploaded as a workflow artifact; debug-key signed, for testing only |
+| Signed APK + AAB (CI) | same release workflow | Published only when all 4 `RELEASE_*` secrets are configured and valid |
 
 Secrets setup (GitHub repo → Settings → Secrets → Actions):
 
@@ -51,14 +52,17 @@ base64 -w0 ~/typolock-release.keystore   # → RELEASE_KEYSTORE_BASE64
 ## Release flow
 
 1. Bump: tag `v1.0.1` (versionCode 10001 is derived automatically).
-2. `release.yml` (manual runs must use `main`) validates the signing secrets
-   and private key, runs tests +
-   `lintRelease`, builds signed APK + AAB, and publishes the APK on the
-   matching GitHub Release. APK, AAB, and `mapping.txt` are also retained
-   as a workflow artifact.
-3. Download the AAB artifact → Play Console → Testing → Closed testing →
+2. `release.yml` (manual runs must use `main`) always runs tests and lint,
+   builds the debug APK and checks the R8 release APK. It uploads the debug
+   APK as a test artifact even when signing is not configured.
+3. With all four signing secrets configured, the workflow additionally
+   validates the private key, builds signed APK + AAB, publishes the APK
+   on the matching GitHub Release, and retains APK, AAB, and `mapping.txt`
+   as a workflow artifact. With no signing secrets, it does not create a
+   public release; partially configured secrets fail with a clear error.
+4. Download the AAB artifact → Play Console → Testing → Closed testing →
    create release → upload → add release notes → roll out to testers.
-4. After the closed-track soak (see `qa.md`), promote the same AAB
+5. After the closed-track soak (see `qa.md`), promote the same AAB
    to Production.
 
 ## compile/target SDK

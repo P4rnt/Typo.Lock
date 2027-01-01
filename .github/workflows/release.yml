@@ -1,11 +1,5 @@
 name: Release
 
-# Signed APK release + Play Store AAB.
-# - Push a tag like v1.0.0, or run manually (workflow_dispatch) with a
-#   versionName; versionCode is derived as major*10000+minor*100+patch.
-# - Requires repo secrets: RELEASE_KEYSTORE_BASE64 (base64 of the .jks),
-#   RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD.
-#   The keystore itself is backed up OFFLINE (see docs/play-store/release.md).
 on:
   push:
     tags: ["v*"]
@@ -21,7 +15,7 @@ permissions:
 
 jobs:
   release:
-    name: Signed APK + AAB
+    name: Build APK (and signed release when configured)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -47,37 +41,43 @@ jobs:
             echo "::error::Manual releases must run from main; use a v* tag for other refs"
             exit 1
           fi
-          RAW="$INPUT_VERSION"
-          if [ -z "$RAW" ] && [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
-            RAW="${GITHUB_REF_NAME#v}"
+
+          version="$INPUT_VERSION"
+          if [[ -z "$version" && "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            version="${GITHUB_REF_NAME#v}"
           fi
-          if [ -z "$RAW" ]; then RAW="1.0.0"; fi
-          if [[ ! "$RAW" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+          if [[ -z "$version" ]]; then version="1.0.0"; fi
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "::error::versionName must be MAJOR.MINOR.PATCH (for example 1.0.1)"
             exit 1
           fi
-          IFS='.' read -r MAJOR MINOR PATCH <<< "$RAW"
-          if (( ${#MAJOR} > 6 || ${#MINOR} > 6 || ${#PATCH} > 6 )); then
+
+          IFS='.' read -r major minor patch <<< "$version"
+          if (( ${#major} > 6 || ${#minor} > 6 || ${#patch} > 6 )); then
             echo "::error::version components are too large"
             exit 1
           fi
-          if (( 10#$MINOR >= 100 || 10#$PATCH >= 100 )); then
+          if (( 10#$minor >= 100 || 10#$patch >= 100 )); then
             echo "::error::minor and patch components must be less than 100 for the versionCode scheme"
             exit 1
           fi
-          CODE=$(( 10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH ))
-          if (( CODE < 1 || CODE > 2100000000 )); then
+
+          version_code=$(( 10#$major * 10000 + 10#$minor * 100 + 10#$patch ))
+          if (( version_code < 1 || version_code > 2100000000 )); then
             echo "::error::derived versionCode must be between 1 and 2100000000"
             exit 1
           fi
-          TAG="v$RAW"
-          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then TAG="$GITHUB_REF_NAME"; fi
-          echo "name=$RAW" >> "$GITHUB_OUTPUT"
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "Release versionName=$RAW versionCode=$CODE"
 
-      - name: Decode release keystore
+          tag="v$version"
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then tag="$GITHUB_REF_NAME"; fi
+          {
+            echo "name=$version"
+            echo "code=$version_code"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release signing
+        id: signing
         shell: bash
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -86,27 +86,46 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          : "${RELEASE_KEYSTORE_BASE64:?Missing RELEASE_KEYSTORE_BASE64 secret}"
-          : "${RELEASE_STORE_PASSWORD:?Missing RELEASE_STORE_PASSWORD secret}"
-          : "${RELEASE_KEY_ALIAS:?Missing RELEASE_KEY_ALIAS secret}"
-          : "${RELEASE_KEY_PASSWORD:?Missing RELEASE_KEY_PASSWORD secret}"
-          mkdir -p "$RUNNER_TEMP/signing"
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/release.jks"
-          test -s "$RUNNER_TEMP/signing/release.jks"
+
+          if [[ -z "$RELEASE_KEYSTORE_BASE64" &&
+                -z "$RELEASE_STORE_PASSWORD" &&
+                -z "$RELEASE_KEY_ALIAS" &&
+                -z "$RELEASE_KEY_PASSWORD" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Signing secrets are not configured. Building a test APK only; no public release will be created."
+            {
+              echo "### Test APK built"
+              echo "Release signing secrets are not configured, so no signed release or public GitHub Release was created."
+              echo "Download the debug APK from this workflow's artifacts."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          : "${RELEASE_KEYSTORE_BASE64:?Set all four RELEASE_* signing secrets}"
+          : "${RELEASE_STORE_PASSWORD:?Set all four RELEASE_* signing secrets}"
+          : "${RELEASE_KEY_ALIAS:?Set all four RELEASE_* signing secrets}"
+          : "${RELEASE_KEY_PASSWORD:?Set all four RELEASE_* signing secrets}"
+
+          signing_dir="$RUNNER_TEMP/signing"
+          mkdir -p "$signing_dir"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.jks"
+          test -s "$signing_dir/release.jks"
           keytool -list \
-            -keystore "$RUNNER_TEMP/signing/release.jks" \
+            -keystore "$signing_dir/release.jks" \
             -storepass "$RELEASE_STORE_PASSWORD" \
             -alias "$RELEASE_KEY_ALIAS" >/dev/null
           keytool -certreq \
-            -keystore "$RUNNER_TEMP/signing/release.jks" \
+            -keystore "$signing_dir/release.jks" \
             -storepass "$RELEASE_STORE_PASSWORD" \
             -keypass "$RELEASE_KEY_PASSWORD" \
             -alias "$RELEASE_KEY_ALIAS" \
-            -file "$RUNNER_TEMP/signing/key-check.csr" >/dev/null
-          rm "$RUNNER_TEMP/signing/key-check.csr"
-          echo "RELEASE_STORE_FILE=$RUNNER_TEMP/signing/release.jks" >> "$GITHUB_ENV"
+            -file "$signing_dir/key-check.csr" >/dev/null
+          rm "$signing_dir/key-check.csr"
 
-      - name: Tests, lint, and signed APK + AAB builds
+          echo "RELEASE_STORE_FILE=$signing_dir/release.jks" >> "$GITHUB_ENV"
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Test, lint, and build APK
         shell: bash
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -115,35 +134,68 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.name }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
-          set -o pipefail
-          ./gradlew testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease \
-            --stacktrace 2>&1 | tee release-build.log
+          set -euo pipefail
+          tasks=(
+            testDebugUnitTest
+            :app:lintRelease
+            :app:assembleDebug
+            :app:assembleRelease
+          )
+          ./gradlew "${tasks[@]}" --stacktrace 2>&1 | tee release-build.log
 
-      - name: Upload APK, AAB, and mapping
+      - name: Upload debug APK for testing
+        if: steps.signing.outputs.configured != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: typolock-release-${{ steps.version.outputs.name }}
-          path: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
-            app/build/outputs/mapping/release/mapping.txt
+          name: typolock-debug-${{ steps.version.outputs.name }}
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Publish APK to GitHub Releases
+      - name: Upload signed release APK
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: typolock-release-apk-${{ steps.version.outputs.name }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Publish signed APK to GitHub Releases
+        if: steps.signing.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
           RELEASE_VERSION: ${{ steps.version.outputs.name }}
         run: |
           set -euo pipefail
-          APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
-          test -n "$APK"
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$apk"
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$RELEASE_TAG" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$RELEASE_TAG" "$APK" \
+            gh release create "$RELEASE_TAG" "$apk" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "TYPO·LOCK $RELEASE_VERSION" \
               --generate-notes
           fi
+
+      - name: Build signed Play Store AAB
+        if: steps.signing.outputs.configured == 'true'
+        shell: bash
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: ./gradlew :app:bundleRelease --stacktrace
+
+      - name: Upload signed AAB and mapping
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: typolock-play-store-${{ steps.version.outputs.name }}
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
