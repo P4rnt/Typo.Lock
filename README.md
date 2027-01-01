@@ -4,7 +4,7 @@ Take back your brain. Type. Plan. Focus.
 
 4-in-1 Android Native app — **Focus/Blocker, Habits, Planner and Typewriter Notes** in one calm, tactile instrument. Kotlin + Jetpack Compose, offline-first.
 
-> Full build plan (14 phases, cinematic reveal spec, missing-gaps checklist): [`PLAN.md`](PLAN.md)
+ > Full build plan (14 phases, cinematic reveal spec, missing-gaps checklist): [`PLAN.md`](PLAN.md) · [Android module architecture](docs/ARCHITECTURE.md)
 
 ## Status
 
@@ -52,7 +52,7 @@ The repository contains the Android application and its build, test, signing, an
 
 ## Notes
 
-- Release signing reads from git-ignored `local.properties` — no keystore is ever committed.
+- The private Play Store release keystore is read from git-ignored `local.properties` or GitHub secrets and is never committed. The separate public demo key is committed only to keep sideload-test APK signatures stable.
 - CI (`.github/workflows/ci.yml`) builds the debug APK, runs lint and unit tests on every push/PR.
 - `.github/workflows/apk.yml` builds a consistently demo-signed APK for sideload testing.
 - `.github/workflows/release.yml` builds Play Store APK/AAB outputs when the private release-signing secrets are configured.
