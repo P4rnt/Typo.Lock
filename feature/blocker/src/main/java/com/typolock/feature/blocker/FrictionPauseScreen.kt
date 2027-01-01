@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -28,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.typolock.designsystem.component.TypoPrimaryButton
+import com.typolock.designsystem.icons.Lock
 import com.typolock.designsystem.theme.Motion
 import com.typolock.designsystem.theme.CarbonInk
 import com.typolock.designsystem.theme.CourierPrime
@@ -45,6 +49,7 @@ import com.typolock.designsystem.theme.OffWhite
 import com.typolock.designsystem.theme.Spacing
 import com.typolock.platform.ActiveSession
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /**
@@ -61,6 +66,7 @@ fun FrictionPauseScreen(
     onBackToFocus: () -> Unit,
     onOpenAnyway: suspend (String) -> Unit,
 ) {
+    val actionScope = rememberCoroutineScope()
     var countdown by remember { mutableStateOf(5) }
     var mathAnswer by remember { mutableStateOf("") }
     var mathSolved by remember { mutableStateOf(false) }
@@ -88,17 +94,16 @@ fun FrictionPauseScreen(
     ) {
         Box(
             modifier = Modifier
-                .size(64.dp)
-                .background(OffWhite.copy(alpha = 0.08f), CircleShape)
-                .border(1.dp, OffWhite.copy(alpha = 0.2f), CircleShape),
+                .size(68.dp)
+                .background(OffWhite.copy(alpha = 0.06f), RoundedCornerShape(20.dp))
+                .border(1.dp, NeonOrange.copy(alpha = 0.55f), RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = appLabel.take(2),
-                fontFamily = JetBrainsMono,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.W700,
-                fontSize = 20.sp,
-                color = OffWhite,
+            Icon(
+                imageVector = Lock,
+                contentDescription = "App paused",
+                tint = NeonOrange,
+                modifier = Modifier.size(30.dp),
             )
         }
         Spacer(modifier = Modifier.height(Spacing.md))
@@ -158,9 +163,8 @@ fun FrictionPauseScreen(
         Spacer(modifier = Modifier.height(Spacing.sm))
         TextButton(
             onClick = {
-                // Suspend call handled by the caller via runBlocking-free
-                // coroutine launch in the Activity layer.
-                kotlinx.coroutines.runBlocking { onOpenAnyway(blockedPackageName) }
+                // Never block the main thread while persisting the 5-minute pass.
+                actionScope.launch { onOpenAnyway(blockedPackageName) }
             },
             enabled = canOpenAnyway,
         ) {
