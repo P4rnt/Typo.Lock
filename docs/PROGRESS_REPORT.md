@@ -3,72 +3,93 @@
 **Report date:** 1 January 2027  
 **Branch:** `chore/android-repo-cleanup`  
 **Pull request:** [#18](https://github.com/P4rnt/Typo.Lock/pull/18)  
-**Approved specification:** [PRODUCT_DESIGN_SPEC.md](PRODUCT_DESIGN_SPEC.md)
+**Approved specification:** [PRODUCT_DESIGN_SPEC.md](PRODUCT_DESIGN_SPEC.md)  
+**Screen audit:** [SCREEN_IMPLEMENTATION_AUDIT.md](SCREEN_IMPLEMENTATION_AUDIT.md)
 
 ## Executive status
 
-Development has started with **Phase A — Repository Baseline Audit**. The approved screen and implementation specification is committed. No broad feature rewrite has been started; the current priority is to stabilise the existing baseline and prevent regressions.
+The approved product and screen specification is committed. The baseline repository cleanup and CI repair are complete. The screen-by-screen source audit is committed. Work is now moving from baseline verification into reliability and feature-completion phases. This is not a production release yet.
 
-## Work completed in this pass
+## Work completed
 
 | Item | Status | Evidence |
 |---|---|---|
 | Product and screen specification | Complete | `docs/PRODUCT_DESIGN_SPEC.md` |
-| PR #18 branch and merge state checked | Complete | PR is open and unmerged |
-| Repository tree inventory | Complete | 312 tracked blobs inspected |
-| Existing feature source inventory | Complete | Main feature modules and screen files enumerated |
-| CI failure isolated | Complete | Debug build and lint pass; unit-test task fails |
-| Route serialization test correction | Committed; CI pending | `RouteSerializationTest.kt` now calls generated serializers explicitly |
-| Physical-device QA | Not started | Requires installation and testing on a real Android device |
-| Production release build | Not verified | Must wait for CI R8 result and signing validation |
+| Repository baseline cleanup | Committed | PR #18 |
+| Architecture documentation | Committed | `docs/ARCHITECTURE.md` |
+| Screen-to-source audit S00–S29 | Complete at source-audit level | `docs/SCREEN_IMPLEMENTATION_AUDIT.md` |
+| Route serialization test correction | Validated | CI #214 and #215 pass |
+| Debug APK CI build | Pass | CI #214 and #215 |
+| Android lint | Pass | CI #214 and #215 |
+| Unit tests | Pass | CI #214 and #215 |
+| Unsigned release/R8 build | Pass | CI #214 and #215 |
+| Physical-device QA | Not started / not evidenced | Requires real-device installation and test |
+| Signed production APK/AAB | Not completed | Signing and release validation pending |
 
-## Current code inventory
+## Latest CI evidence
 
-Existing source files already cover much of the approved screen scope:
+Both runs below completed successfully for commit `41ca7590007b8d68dfea28e7ab67072e9cac39c1`:
 
-- Onboarding: `GoalPage.kt`, `SessionPage.kt`, `PermissionsPage.kt`, `OnboardingScreen.kt`.
-- Focus and app selection: `FocusScreen.kt`, `AppPickerSheet.kt`, `ModeSheets.kt`, `AllowlistRules.kt`.
-- Blocker: `ActiveLockScreen.kt`, `FrictionPauseScreen.kt`, `SessionCompleteScreen.kt`, `TimerSessionScreen.kt`, `LockActivity.kt`.
-- Habits: `HabitsScreen.kt`, `AddHabitSheet.kt`, `HabitDetailScreen.kt`.
-- Planner: `PlannerScreen.kt`, `NewBlockSheet.kt`.
-- Notes: `NotesListScreen.kt`, `TypewriterEditorScreen.kt`, `EditorViewModel.kt`.
-- Profile/settings: `ProfileScreen.kt`, `InsightsScreen.kt`, `SettingsScreen.kt`, `BatteryGuideScreen.kt`.
+- [CI run #214](https://github.com/P4rnt/Typo.Lock/actions/runs/53115215574) — push.
+- [CI run #215](https://github.com/P4rnt/Typo.Lock/actions/runs/53115219974) — pull request.
 
-Source presence does not prove full functional or visual completion. Remaining audit work is to map all routes, inspect each state and interaction, compare actual implementation with S00–S29, and record missing/partial/verified status.
+Successful steps: Gradle wrapper validation, debug APK build, lint, unit tests, unsigned release APK/R8 build, and debug artifact upload.
 
-## CI baseline and correction
+The uploaded debug artifact is attached to run #215 under the artifact name `typolock-debug`. It is a CI debug build, not a signed production release.
 
-The latest completed CI before the test correction had:
-- Gradle wrapper validation: passed.
-- Debug APK build: passed.
-- Android lint: passed.
-- Unit tests: failed.
-- Unsigned release/R8 build: skipped because the test step failed.
+## Permission skip/reopen audit
 
-The failure was in `app/src/test/java/com/typolock/app/RouteSerializationTest.kt`: generic `Json.encodeToString(...)` calls did not resolve the intended route serializer overloads. The test was changed to use `AppRoute.Focus.serializer()` and `AppRoute.NoteEditor.serializer()` explicitly.
+Source inspection confirms that:
+- Skip and “Continue without permissions” both persist `onboardingCompleted = true`.
+- MainActivity observes the DataStore-backed settings Flow and switches to the main navigation shell after completion.
+- Usage Access is not required for blocking; Accessibility is the actual blocker gate.
+- Permission status refreshes when returning from Android Settings.
+- SplashActivity has a fallback to open MainActivity if the reveal animation fails.
 
-**Validation after the correction:** GitHub Actions run [#212](https://github.com/P4rnt/Typo.Lock/actions/runs/53115157385) was queued/running at the time this report was written. Its final result must be checked before claiming the correction passed. Do not merge PR #18 until debug build, lint, unit tests and R8 release build all pass.
+No source-level evidence currently proves that skipping a permission should prevent app entry. However, full lifecycle/UI instrumentation and physical-device tests have not been run. The asynchronous DataStore completion path has no explicit in-flight/error UI, so it remains a reliability test priority. If a real device still exits, a crash stack trace is required to distinguish an onboarding state issue from an unrelated startup crash.
 
-## Decisions and safeguards
+## Screen audit findings
 
-- Existing multi-module Kotlin/Compose architecture remains in place.
-- No Flutter/React Native migration or wholesale rewrite.
-- Existing Room schema, migrations, local data, services and features must be preserved.
-- minSdk 26 is approved as the target direction, but the current repository is minSdk 21. Before changing it, assess compatibility and installed-user impact; do not silently break upgrades.
-- No production APK/AAB claim until release validation and signing are complete.
-- No physical-device verification claim until actual device testing is recorded.
+The detailed S00–S29 matrix is in `docs/SCREEN_IMPLEMENTATION_AUDIT.md`. Key findings:
+- Most major feature areas already have source implementations.
+- Several specification screens are sheets/dialogs rather than distinct navigation routes.
+- The inspected route graph does not contain a dedicated Habit Detail, Permission Health Centre or Privacy Centre route.
+- Focus's Tower callback is currently a no-op placeholder.
+- Notes autosave, Parachute quota, allowlist cap, planner overlap/consent, emergency exclusions and OEM permission return behavior still require targeted tests.
 
-## Next execution order
+Source presence is not treated as proof of completion.
 
-1. Confirm CI run #212 and fix any remaining test/build failures.
-2. Get debug, lint, unit tests and R8 release build green.
-3. Audit route graph and map every actual route/file to S00–S29.
-4. Create a verified screen status matrix: implemented, partial, missing, or needs redesign.
-5. Test permission denial/skip/re-entry paths and blocker recovery before UI expansion.
-6. Implement the highest-risk reliability fixes in small, isolated commits.
-7. Continue screen-by-screen against the approved checklist.
-8. Run automated and physical-device QA before release packaging.
+## Architecture and safeguards
+
+- Preserve the current Kotlin + Jetpack Compose + multi-module architecture.
+- Preserve Room schema/migrations and existing local user data.
+- No Flutter/React Native rewrite.
+- No cloud sync, ads, social feed or AI chatbot in the launch scope.
+- minSdk 26 remains an approved direction, but the current baseline minSdk is 21; compatibility impact must be assessed before changing it.
+- Permission denial must not block timer, notes, habits, planner or app launch.
+- Strict Lock is a commitment/friction tool, not a tamper-proof security boundary.
+- Do not claim device QA without physical-device evidence.
+
+## Next implementation sequence
+
+1. Add/strengthen onboarding state and relaunch lifecycle tests.
+2. Verify independent permission denial and return paths.
+3. Audit/fix blocker safety, session recovery and Parachute invariants.
+4. Complete Focus mode editing, app selection limits and timer-only/blocker-active status.
+5. Verify notes autosave error/process-death behavior and backup import rollback.
+6. Complete habit/planner rules and navigation gaps.
+7. Finish Tower, insights, privacy and settings states.
+8. Run accessibility, reduced-motion, performance and real-device QA.
+9. Validate signed APK/AAB, store policy disclosures and release workflow.
 
 ## Current overall progress
 
-The specification and baseline diagnosis are complete; baseline stabilisation is in progress. Feature implementation and physical-device verification are not yet complete. This report intentionally distinguishes committed work, source-level observations, CI-pending work and device-only validation.
+- Product specification: complete.
+- Repository baseline and CI: green.
+- Source-level screen audit: complete.
+- Permission skip/reopen: source path looks correct; end-to-end verification pending.
+- Feature completion: in progress; multiple screens remain partial or unverified.
+- Physical-device QA: pending.
+- Signed production release: pending.
+
+This report distinguishes verified CI results from source inspection and device-only work.
