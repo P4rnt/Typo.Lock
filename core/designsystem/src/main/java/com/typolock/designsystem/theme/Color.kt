@@ -29,6 +29,13 @@ val DarkRed = Color(0xFFEF5350)
 
 val KeycapShadow = Color(0xFFB33600)
 
+// Semantic brand-mark tokens — shared by launcher, cinematic reveal and lock UI.
+val BrandMarkKeycap = Color(0xFF1A1A1D)
+val BrandMarkRim = Color(0xFF343438)
+val BrandMarkPlate = Color(0xFFF5F5F7)
+val BrandMarkLock = Color(0xFF141414)
+val BrandMarkCursor = Color(0xFFFF4D00)
+
 /** Heatmap scale — light: #E5E4DF → #FFC9AE → #FF9466 → #FF4D00 (PLAN §1). */
 val HeatmapLevel0Light = PaperLine
 val HeatmapLevel1Light = Color(0xFFFFC9AE)
