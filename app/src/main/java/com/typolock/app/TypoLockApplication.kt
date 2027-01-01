@@ -7,7 +7,6 @@ import com.typolock.data.datastore.SettingsRepositoryImpl
 import com.typolock.data.focus.FocusRepositoryImpl
 import com.typolock.data.habit.HabitRepositoryImpl
 import com.typolock.data.notes.NoteRepositoryImpl
-import com.typolock.data.cloud.SupabaseClientProvider
 import com.typolock.data.profile.ProfileRepositoryImpl
 import com.typolock.data.widget.WidgetRefreshScheduler
 import com.typolock.data.planner.PlannerRepositoryImpl
@@ -64,11 +63,6 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
 
     val sessionStore: com.typolock.platform.SessionStore by lazy {
         com.typolock.platform.SessionStore(this)
-    }
-
-    /** Phase 14: Supabase client or null when unconfigured (offline). */
-    override val supabaseClient: io.github.jan.supabase.SupabaseClient? by lazy {
-        SupabaseClientProvider.client(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
     }
 
     override val sessionManager: com.typolock.data.session.SessionManager by lazy {
