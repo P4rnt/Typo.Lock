@@ -2,26 +2,26 @@ package com.typolock.platform
 
 import android.app.AppOpsManager
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 
-/** Live status of the four special-access permissions (PLAN Phase 4). */
+/** Live status of the permissions used by optional blocking features. */
 data class PermissionStatus(
     val usageAccess: Boolean,
     val accessibility: Boolean,
     val notifications: Boolean,
     val exactAlarms: Boolean,
 ) {
-    /** Core permissions without which blocking cannot work. */
     val hasBlockingPermissions: Boolean get() = usageAccess && accessibility
 }
 
-/** The AccessibilityService implemented in Phase 6 — checked by name only. */
 object BlockerService {
     const val CLASS_NAME = "com.typolock.platform.TypoLockAccessibilityService"
 }
@@ -38,27 +38,31 @@ object PermissionChecker {
     private fun checkUsageAccess(context: Context): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
             ?: return false
-        return appOps.checkOpNoThrow(
-            AppOpsManager.OPSTR_GET_USAGE_STATS,
-            android.os.Process.myUid(),
-            context.packageName,
-        ) == AppOpsManager.MODE_ALLOWED
+        return runCatching {
+            appOps.checkOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                android.os.Process.myUid(),
+                context.packageName,
+            ) == AppOpsManager.MODE_ALLOWED
+        }.getOrDefault(false)
     }
 
     private fun checkAccessibility(context: Context): Boolean {
-        val enabledServices = Settings.Secure.getString(
+        val enabled = Settings.Secure.getString(
             context.contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-        ) ?: return false
-        val component = ComponentName(context.packageName, BlockerService.CLASS_NAME)
-        return enabledServices.split(':').any { service ->
-            service.equals(component.flattenToString(), ignoreCase = true) ||
-                service.equals("${context.packageName}/${BlockerService.CLASS_NAME}", ignoreCase = true)
+        ).orEmpty()
+        val expected = ComponentName(context.packageName, BlockerService.CLASS_NAME)
+        val expectedShort = expected.flattenToShortString()
+        val expectedFull = expected.flattenToString()
+        return enabled.split(':').any { entry ->
+            entry.equals(expectedFull, ignoreCase = true) ||
+                entry.equals(expectedShort, ignoreCase = true)
         }
     }
 
-    private fun checkNotifications(context: Context): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    private fun checkNotifications(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
                 context,
                 android.Manifest.permission.POST_NOTIFICATIONS,
@@ -66,44 +70,68 @@ object PermissionChecker {
         } else {
             context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         }
-    }
 
     private fun checkExactAlarms(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager
-        return alarmManager?.canScheduleExactAlarms() ?: false
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager
+        return manager?.canScheduleExactAlarms() ?: false
     }
 }
 
-/** Deep links into the system Settings screens that grant each permission. */
+/**
+ * Opens the most specific Settings page available, with a safe fallback.
+ * Some OEM Settings apps do not implement package-scoped intents, so a
+ * failed deep link must never crash onboarding or strand the user.
+ */
 object PermissionIntents {
 
     fun usageAccess(context: Context) {
-        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val scoped = Intent(
+            Settings.ACTION_USAGE_ACCESS_SETTINGS,
+            Uri.parse("package:${context.packageName}"),
+        )
+        val generic = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+        openSettings(context, scoped, generic)
     }
 
     fun accessibility(context: Context) {
-        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // ACTION_ACCESSIBILITY_DETAILS_SETTINGS is not exposed by every
+        // compileSdk/API surface. The generic page is supported broadly.
+        openSettings(context, null, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     fun exactAlarms(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        val intent = Intent(
+        val scoped = Intent(
             Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-            android.net.Uri.parse("package:${context.packageName}"),
-        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+            Uri.parse("package:${context.packageName}"),
+        )
+        openSettings(context, scoped, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.parse("package:${context.packageName}")))
     }
 
     fun notifications(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val intent = Intent(
-                Settings.ACTION_APP_NOTIFICATION_SETTINGS,
-            ).apply {
-                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        val scoped = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+        openSettings(context, scoped, Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.parse("package:${context.packageName}"),
+        ))
+    }
+
+    private fun openSettings(context: Context, primary: Intent?, fallback: Intent) {
+        val flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        val candidates = listOfNotNull(primary, fallback)
+        for (candidate in candidates) {
+            try {
+                context.startActivity(candidate.addFlags(flags))
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Try the generic Settings page on OEM builds.
+            } catch (_: SecurityException) {
+                // Same fallback; never crash the app because Settings rejected a deep link.
             }
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
         }
     }
 }
