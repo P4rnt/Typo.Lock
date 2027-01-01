@@ -18,7 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.typolock.designsystem.component.TypoPrimaryButton
+import com.typolock.designsystem.icons.Lock
 import com.typolock.designsystem.theme.Motion
 import com.typolock.designsystem.theme.CarbonInk
 import com.typolock.designsystem.theme.CourierPrime
@@ -91,17 +93,16 @@ fun FrictionPauseScreen(
     ) {
         Box(
             modifier = Modifier
-                .size(64.dp)
-                .background(OffWhite.copy(alpha = 0.08f), CircleShape)
-                .border(1.dp, OffWhite.copy(alpha = 0.2f), CircleShape),
+                .size(68.dp)
+                .background(OffWhite.copy(alpha = 0.06f), RoundedCornerShape(20.dp))
+                .border(1.dp, NeonOrange.copy(alpha = 0.55f), RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = appLabel.take(2),
-                fontFamily = JetBrainsMono,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.W700,
-                fontSize = 20.sp,
-                color = OffWhite,
+            Icon(
+                imageVector = Lock,
+                contentDescription = "App paused",
+                tint = NeonOrange,
+                modifier = Modifier.size(30.dp),
             )
         }
         Spacer(modifier = Modifier.height(Spacing.md))
