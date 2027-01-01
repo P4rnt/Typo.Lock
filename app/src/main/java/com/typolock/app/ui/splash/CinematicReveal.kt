@@ -130,9 +130,11 @@ fun CinematicReveal(
         if (full) {
             delay(200)
             showTagline = true
-            delay(400)
+            // Keep the reveal alive until the complete typewriter sentence
+            // and cursor are visible (main's startup timing safeguard).
+            delay(1_200)
             showPillars = true
-            delay(350)
+            delay(420)
         } else {
             delay(350)
         }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -64,6 +65,7 @@ fun FrictionPauseScreen(
     onBackToFocus: () -> Unit,
     onOpenAnyway: suspend (String) -> Unit,
 ) {
+    val actionScope = rememberCoroutineScope()
     var countdown by remember { mutableStateOf(5) }
     var mathAnswer by remember { mutableStateOf("") }
     var mathSolved by remember { mutableStateOf(false) }
@@ -71,7 +73,6 @@ fun FrictionPauseScreen(
         Random.nextInt(12, 19) to Random.nextInt(3, 6)
     }
     val isMath = frictionType == "math"
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         while (countdown > 0) {
@@ -92,32 +93,19 @@ fun FrictionPauseScreen(
     ) {
         Box(
             modifier = Modifier
-                .size(64.dp)
-                .background(OffWhite.copy(alpha = 0.08f), CircleShape)
-                .border(1.dp, OffWhite.copy(alpha = 0.2f), CircleShape),
+                .size(68.dp)
+                .background(OffWhite.copy(alpha = 0.06f), RoundedCornerShape(20.dp))
+                .border(1.dp, NeonOrange.copy(alpha = 0.55f), RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = appLabel.take(2),
-                fontFamily = JetBrainsMono,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.W700,
-                fontSize = 20.sp,
-                color = OffWhite,
-            )
+            TypoLockLogo(modifier = Modifier.size(44.dp))
         }
         Spacer(modifier = Modifier.height(Spacing.md))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            TypoLockLogo(modifier = Modifier.size(32.dp))
-            Spacer(modifier = Modifier.size(Spacing.sm))
-            Text(
-                text = "$appLabel is paused",
-                style = MaterialTheme.typography.titleLarge,
-                color = OffWhite,
-            )
-        }
+        Text(
+            text = "$appLabel is paused",
+            style = MaterialTheme.typography.titleLarge,
+            color = OffWhite,
+        )
         Text(
             text = "Wait ${countdown}s to decide · $countdown",
             fontFamily = JetBrainsMono,
@@ -169,7 +157,8 @@ fun FrictionPauseScreen(
         Spacer(modifier = Modifier.height(Spacing.sm))
         TextButton(
             onClick = {
-                scope.launch { onOpenAnyway(blockedPackageName) }
+                // Never block the main thread while persisting the 5-minute pass.
+                actionScope.launch { onOpenAnyway(blockedPackageName) }
             },
             enabled = canOpenAnyway,
         ) {
