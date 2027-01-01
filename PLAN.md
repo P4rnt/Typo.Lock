@@ -56,10 +56,10 @@ Sab kuch → Profile: Tower floors, hours saved, words typed, best streak
 
 **Plan ke additions (PDF mein version nahi diye the — build shuru karte waqt ye lock karna hai):**
 
-- `minSdk 26` (Android 8.0) — UsageStats / Accessibility ke liye minimum safe base.
+- `minSdk 21` (Android 5.0) — Java time APIs are enabled through core-library desugaring; platform-specific APIs remain guarded by version checks.
 - `targetSdk` / `compileSdk` = latest stable (Android 16 / API 36, Dec 2026) — Play Store requirement.
 - AGP / Gradle / Kotlin / Compose BOM — build ke din latest stable, phir lock (upgrade sirf intentional).
-- **Backend MVP mein zero.** Isliye Supabase / Vercel is phase mein required nahi hain. Firebase / Supabase sirf Phase 14 (Later) mein decide hoga.
+- **Backend MVP mein zero.** Current Android build has no cloud client or network permission. Optional auth/sync requires a separate future implementation and review.
 - Fully offline-first: koi forced login nahi. Google backup optional, sirf Profile mein.
 
 ---
@@ -493,8 +493,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 > unsigned release every push; signed AAB via release.yml (tag vX.Y.Z → versionCode
 > major*10000+minor*100+patch, RELEASE_* secrets); keystore script + offline-backup docs.
 > Play pack in docs/play-store/: listing copy + 8-shot list + 30s video script, generated
-> feature-graphic.png (1024×500), Data Safety answers + reviewer notes, privacy policy (host via
-QA/closed-testing checklists.
+ > feature-graphic.png (1024×500), Data Safety answers + reviewer notes, privacy policy (publish on a public URL), QA/closed-testing checklists.
 > **Pending user-side (cannot be done in repo):** create keystore (scripts/) + add GitHub secrets;
 > publish the privacy policy URL and fill contact details; capture 8 screenshots + record promo
 > video on a device; run the OEM matrix on real devices; enrol 20+ closed testers and soak.
