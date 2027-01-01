@@ -494,9 +494,9 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 > major*10000+minor*100+patch, RELEASE_* secrets); keystore script + offline-backup docs.
 > Play pack in docs/play-store/: listing copy + 8-shot list + 30s video script, generated
 > feature-graphic.png (1024×500), Data Safety answers + reviewer notes, privacy policy (host via
-> GitHub Pages), QA/closed-testing checklists.
+QA/closed-testing checklists.
 > **Pending user-side (cannot be done in repo):** create keystore (scripts/) + add GitHub secrets;
-> host privacy policy + fill contact/website placeholders; capture 8 screenshots + record promo
+> publish the privacy policy URL and fill contact details; capture 8 screenshots + record promo
 > video on a device; run the OEM matrix on real devices; enrol 20+ closed testers and soak.
 > Macrobenchmark module deferred to device availability — manual gfxinfo verification in qa.md.
 > CI green run 51511243314 (1580a3f).
@@ -512,11 +512,11 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 ### PHASE 14 — Later / Optional (MVP ke baad) — PARTLY DONE
 
-> ✅ **DONE (2026-12-23, CI green):** Exam mode presets — JEE Sprint (50m timer), NEET Mock (180m book-open), UPSC Deep (90m flame), Night Lock (480m moon); all strict + breathing friction, Mode form mein chips. **Insights screen** (on-device: last-7-days minute bars, 28-day totals/completion %, parachutes used, best day/top mode, 7-day habit completion %, total words — Profile chart icon se). **Planner now-line** (aaj ki timeline par orange marker, 30s refresh). **Backup import UI** (JSON file pick → destructive-confirm → replace; notes FTS rebuild + Auto-Blocks reschedule + widget refresh andar hi). **Language setting + key surfaces** — EN / Hinglish / Hindi (हिन्दी) picker Settings mein; widget quotes per-language (10 each). **Supabase foundation** — project `typolock` (ap-south-1), `profiles` + `user_data` schema owner-only RLS ke saath; Android client skeleton (`SupabaseClientProvider`, supabase-kt 3.1.4) — unconfigured par null ⇒ app fully offline; keys BuildConfig (env/local.properties) se.
+> ✅ **DONE (2026-12-23, CI green):** Exam mode presets — JEE Sprint (50m timer), NEET Mock (180m book-open), UPSC Deep (90m flame), Night Lock (480m moon); all strict + breathing friction, Mode form mein chips. **Insights screen** (on-device: last-7-days minute bars, 28-day totals/completion %, parachutes used, best day/top mode, 7-day habit completion %, total words — Profile chart icon se). **Planner now-line** (aaj ki timeline par orange marker, 30s refresh). **Backup import UI** (JSON file pick → destructive-confirm → replace; notes FTS rebuild + Auto-Blocks reschedule + widget refresh andar hi). **Language setting + key surfaces** — EN / Hinglish / Hindi (हिन्दी) picker Settings mein; widget quotes per-language (10 each). **Cloud sync deferred** — unfinished Supabase client/configuration was removed from the Android build; the shipped app is fully offline and does not request network access.
 
-Still later: Supabase **auth + sync UI** aur conflict rules (foundation ready hai); Wear OS companion; Google Calendar 2-way sync; advanced coaching / AI insights; friends challenges / leaderboards (opt-in only); study rooms (presence only, chat nahi); full string localization.
+Still later (separate approved phase): optional cloud auth + sync UI and conflict rules (no cloud client is currently shipped); Wear OS companion; Google Calendar 2-way sync; advanced coaching / AI insights; friends challenges / leaderboards (opt-in only); study rooms (presence only, chat nahi); full string localization.
 
-> Backend decision: **Supabase**. MVP behaviour unchanged — zero backend required, offline-first, emergency calls/alarms kabhi block nahi.
+ > Backend is not part of the current app. Any future cloud backend requires a separate implementation and review; current behaviour is offline-first and emergency calls/alarms are never blocked.
 
 ---
 
