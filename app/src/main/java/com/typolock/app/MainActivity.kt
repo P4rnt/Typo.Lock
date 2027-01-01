@@ -154,7 +154,10 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                         isProfileVisible = true
                         navController.navigate(AppRoute.Profile)
                     },
-                    onTowerClick = { /* Phase 10: Tower */ },
+                    onTowerClick = {
+                        isProfileVisible = true
+                        navController.navigate(AppRoute.Profile)
+                    },
                     guideVideoResId = R.raw.permission_guide,
                 )
             }
