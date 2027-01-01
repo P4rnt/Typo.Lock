@@ -43,6 +43,10 @@ class TypoLockAccessibilityService : AccessibilityService() {
         val session = sessionStore.load() ?: return
         if (now >= session.endsAt) {
             sessionStore.clear()
+            // Session is over: also drop the ongoing notification so it
+            // cannot outlive the lock. The Room record is finalised by
+            // the FGS/LockActivity completion path.
+            SessionForegroundService.stop(this)
             return
         }
         if (!session.blockingEnabled) return

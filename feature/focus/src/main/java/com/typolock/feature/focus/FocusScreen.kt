@@ -107,7 +107,7 @@ fun FocusScreen(
     ) {
         AppTopBar(
             title = "FOCUS",
-            contextPill = { StreakPill(days = 14) },
+            contextPill = { StreakPill(days = state.bestStreakDays) },
             quickActionIcon = Building,
             quickActionDescription = "Tower",
             onQuickAction = onTowerClick,
@@ -312,14 +312,12 @@ fun FocusScreen(
             title = { Text("Blocking permission kyun?") },
             text = {
                 Text(
-                    if (!permissionStatus.usageAccess) {
-                        "TYPO·LOCK ko ye pata hona chahiye ki kaunsa app abhi khula hai, " +
-                            "taaki session ke beech blocked apps roke ja sakein. " +
-                            "Screen ka content hum kabhi nahi padhte — sab kuch 100% phone par rehta hai."
-                    } else {
+                    if (!permissionStatus.accessibility) {
                         "Accessibility service TYPO·LOCK ko sirf khule hue app ka naam (package name) " +
-                            "bata sakta hai. Hum screen content, messages ya passwords kabhi read, " +
-                            "store ya upload nahi karte — ye sab phone par hi rehta hai."
+                            "bata sakta hai, taaki session ke beech blocked apps roke ja sakein. " +
+                            "Hum screen content, messages ya passwords kabhi read, store ya upload nahi karte — sab kuch 100% phone par rehta hai."
+                    } else {
+                        "Usage Access sirf screen-time stats aur insights ke liye hai — blocking ke liye Accessibility hi kaafi hai."
                     },
                 )
             },
@@ -327,10 +325,10 @@ fun FocusScreen(
                 TextButton(
                     onClick = {
                         showPermissionHelp = false
-                        if (!permissionStatus.usageAccess) {
-                            PermissionIntents.usageAccess(context)
-                        } else {
+                        if (!permissionStatus.accessibility) {
                             PermissionIntents.accessibility(context)
+                        } else {
+                            PermissionIntents.usageAccess(context)
                         }
                     },
                 ) { Text("Settings kholo") }
@@ -346,7 +344,7 @@ fun FocusScreen(
             title = "Blocking kaise ON karein?",
             steps = listOf(
                 "Allowed apps ke liye Suitcase, blocked apps ke liye Blocklist use karo.",
-                "Usage Access aur Accessibility ON karein — dono required hain.",
+                "Accessibility ON karein — blocking ke liye yahi kaafi hai. Usage Access sirf stats ke liye optional hai.",
                 "Wapas Focus mein aao; status refresh hone ke baad LOCK PHONE NOW use karo.",
                 "Permission na ho to START TIMER use karo; notes, habits aur planner phir bhi kaam karenge.",
             ),

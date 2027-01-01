@@ -145,6 +145,7 @@ private fun TypoLockNavHost(openNoteId: Long = -1L) {
                             app.focusRepository,
                             app.settingsRepository,
                             app.sessionManager,
+                            app.profileRepository,
                         ),
                     )
                 com.typolock.feature.focus.FocusScreen(

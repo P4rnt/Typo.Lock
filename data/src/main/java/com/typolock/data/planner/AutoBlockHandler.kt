@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import com.typolock.platform.PermissionChecker
 
 /**
  * Shared handling for Auto-Block alarm / WorkManager fires (PLAN S12).
@@ -30,13 +31,13 @@ object AutoBlockHandler {
                 AutoBlockScheduler.ACTION_START -> {
                     // Grace: a start more than 15 min late is stale.
                     if (event.startAt < System.currentTimeMillis() - GRACE_MS) return@launch
-                    startSession(app, event)
+                    startSession(context, app, event)
                 }
             }
         }
     }
 
-    private suspend fun startSession(app: AppServices, event: com.typolock.domain.planner.PlannerEvent) {
+    private suspend fun startSession(context: Context, app: AppServices, event: com.typolock.domain.planner.PlannerEvent) {
         if (app.sessionManager.getActiveSession() != null) {
             Log.i(TAG, "Auto-Block skipped: session already running")
             return
@@ -49,6 +50,9 @@ object AutoBlockHandler {
         }
         val allowlist = app.focusRepository.observeAllowlist(mode.id).firstOrNull().orEmpty()
         val blocklist = app.focusRepository.observeBlocklist(mode.id).firstOrNull().orEmpty()
+        // Auto-Block must not claim blocking is on when the Accessibility
+        // permission is missing — fall back to a plain timer session.
+        val blockingEnabled = PermissionChecker.checkAll(context).hasBlockingPermissions
         app.sessionManager.startSession(
             modeId = mode.id,
             modeName = mode.name,
@@ -56,6 +60,7 @@ object AutoBlockHandler {
             strict = mode.strictDefault,
             allowlist = allowlist,
             blocklist = blocklist,
+            blockingEnabled = blockingEnabled,
         )
         Log.i(TAG, "Auto-Block started session for '${event.title}' (${mode.name})")
     }

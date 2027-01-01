@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -47,6 +49,7 @@ fun BottomNavBar(
         modifier = modifier
             .fillMaxWidth()
             .height(Sizes.bottomNavHeight)
+            .navigationBarsPadding()
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = Spacing.sm, vertical = Spacing.sm),
     ) {
@@ -92,7 +95,7 @@ private fun RowScope.BottomNavItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(Sizes.touchTarget)
+            .fillMaxHeight()
             .clip(RoundedCornerShape(Radii.pill))
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics {

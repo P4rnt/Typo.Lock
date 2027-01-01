@@ -105,13 +105,13 @@ fun PermissionsPage(
             .padding(horizontal = Spacing.xl, vertical = Spacing.md),
     ) {
         Text(
-            text = "Blocking ke liye\n2 access chahiye",
+            text = "Blocking ke liye\n1 access chahiye",
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(modifier = Modifier.height(Spacing.sm))
         Text(
-            text = "Timer, notes, habits aur planner bina permission ke bhi kaam karenge. Blocking sirf dono required access ke saath ON hogi.",
+            text = "Timer, notes, habits aur planner bina permission ke bhi kaam karenge. Blocking sirf Accessibility access ke saath ON hogi.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -155,9 +155,9 @@ fun PermissionsPage(
         PermissionRow(
             icon = ChartColumn,
             name = "Usage Access",
-            reason = "Screen-time stats aur blocking ke liye app activity.",
+            reason = "Screen-time stats aur insights ke liye app activity. Blocking ke liye zaroori nahi.",
             granted = status.usageAccess,
-            required = true,
+            required = false,
             onAllow = { PermissionIntents.usageAccess(context) },
         )
         Spacer(modifier = Modifier.height(Spacing.sm))
@@ -282,7 +282,7 @@ fun PermissionsPage(
                 "Allow tap karo — system Settings khulegi.",
                 "TYPO·LOCK dhoondho aur required access ON karo.",
                 "Wapas Typo.Lock mein aao — status khud refresh hoga.",
-                "Dono required access ON hone par blocking chalegi; warna sirf timer use kar sakte ho.",
+                "Accessibility ON hone par blocking chalegi; warna sirf timer use kar sakte ho.",
             ),
             videoResId = guideVideoResId,
             onDismiss = { showGuide = false },

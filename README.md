@@ -33,7 +33,7 @@ Take back your brain. Type. Plan. Focus.
 ./gradlew testDebugUnitTest
 ```
 
-App ID: `com.typolock.app` · minSdk 26 · targetSdk 36 (API 36 since Phase 13).
+App ID: `com.typolock.app` · minSdk 21 · targetSdk 36 (API 36 since Phase 13).
 
 ## Modules
 

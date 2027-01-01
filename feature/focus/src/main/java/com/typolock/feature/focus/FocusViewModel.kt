@@ -33,6 +33,8 @@ data class FocusUiState(
     val installedApps: List<AppEntry> = emptyList(),
     val activeSession: ActiveSession? = null,
     val isLoading: Boolean = true,
+    /** Best current habit streak (real value for the top-bar pill). */
+    val bestStreakDays: Int = 0,
 ) {
     val selectedMode: FocusMode? get() = modes.firstOrNull { it.id == selectedModeId }
 }
@@ -52,6 +54,7 @@ class FocusViewModel(
     private val focusRepository: FocusRepository,
     settingsRepository: SettingsRepository,
     private val sessionManager: SessionManager,
+    private val profileRepository: com.typolock.domain.repository.ProfileRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(FocusUiState())
@@ -101,6 +104,14 @@ class FocusViewModel(
         }
         viewModelScope.launch {
             _state.update { it.copy(installedApps = focusRepository.getInstalledApps()) }
+        }
+        // Real streak for the top-bar pill (was hardcoded to 14).
+        profileRepository?.let { repo ->
+            viewModelScope.launch {
+                repo.observeStats().collectLatest { stats ->
+                    _state.update { it.copy(bestStreakDays = stats.bestStreakDays) }
+                }
+            }
         }
     }
 
@@ -211,11 +222,12 @@ class FocusViewModel(
         private val focusRepository: FocusRepository,
         private val settingsRepository: SettingsRepository,
         private val sessionManager: SessionManager,
+        private val profileRepository: com.typolock.domain.repository.ProfileRepository? = null,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             require(modelClass.isAssignableFrom(FocusViewModel::class.java))
-            return FocusViewModel(focusRepository, settingsRepository, sessionManager) as T
+            return FocusViewModel(focusRepository, settingsRepository, sessionManager, profileRepository) as T
         }
     }
 }

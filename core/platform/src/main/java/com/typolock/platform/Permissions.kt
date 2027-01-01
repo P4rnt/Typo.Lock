@@ -20,7 +20,14 @@ data class PermissionStatus(
     val notifications: Boolean,
     val exactAlarms: Boolean,
 ) {
-    val hasBlockingPermissions: Boolean get() = usageAccess && accessibility
+    /**
+     * Blocking needs Accessibility ONLY (the engine reads the foreground
+     * package name from window-state events). Usage Access is used for
+     * stats/insights and must never gate blocking — requiring it made
+     * blocking silently stay off whenever a user enabled Accessibility
+     * but skipped Usage Access.
+     */
+    val hasBlockingPermissions: Boolean get() = accessibility
 }
 
 object BlockerService {
