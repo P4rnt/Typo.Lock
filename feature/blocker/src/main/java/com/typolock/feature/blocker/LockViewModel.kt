@@ -78,6 +78,13 @@ class LockViewModel(
         }
     }
 
+    /** End a timer-only session without building a floor or auto-ticking a habit. */
+    suspend fun endSession() {
+        withContext(Dispatchers.IO) {
+            sessionManager.finalizeSession(SessionEndReason.ENDED_EARLY)
+        }
+    }
+
     /** Parachute: emergency exit — no floor, no auto-tick. */
     fun useParachute() {
         viewModelScope.launch {

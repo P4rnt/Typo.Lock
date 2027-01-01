@@ -42,6 +42,7 @@ import com.typolock.designsystem.component.StreakPill
 import com.typolock.designsystem.component.TypoChip
 import com.typolock.designsystem.component.TypoPrimaryButton
 import com.typolock.designsystem.component.TypoTextButton
+import com.typolock.designsystem.component.VideoGuideDialog
 import com.typolock.designsystem.icons.Building
 import com.typolock.designsystem.theme.JetBrainsMono
 import com.typolock.designsystem.theme.Spacing
@@ -63,6 +64,7 @@ fun FocusScreen(
     onProfileClick: () -> Unit,
     onTowerClick: () -> Unit,
     onLockClick: () -> Unit = {},
+    guideVideoResId: Int = 0,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val view = LocalView.current
@@ -75,10 +77,12 @@ fun FocusScreen(
         mutableStateOf(PermissionChecker.checkAll(context))
     }
     var showPermissionHelp by remember { mutableStateOf(false) }
+    var showGuide by remember { mutableStateOf(false) }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 permissionStatus = PermissionChecker.checkAll(context)
+                viewModel.refreshActiveSession()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -87,6 +91,12 @@ fun FocusScreen(
 
     var sheet by remember { mutableStateOf<FocusSheet>(FocusSheet.None) }
     var editingMode by remember { mutableStateOf<FocusMode?>(null) }
+
+    fun startSession() {
+        viewModel.startLockSession { session ->
+            LockActivity.start(context, "", session.strict)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -101,6 +111,35 @@ fun FocusScreen(
             onQuickAction = onTowerClick,
             onProfileClick = onProfileClick,
         )
+
+        state.activeSession?.let { active ->
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            BentoCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.xl)
+                    .clickable { LockActivity.start(context, "", active.strict) },
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "SESSION RUNNING · ${active.modeName}",
+                            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "Timer/lock chalu hai — resume karne ke liye tap karo",
+                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        text = "RESUME",
+                        style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
 
         Column(
             modifier = Modifier
@@ -208,29 +247,57 @@ fun FocusScreen(
             Spacer(modifier = Modifier.height(Spacing.xl))
             TypoPrimaryButton(
                 onClick = {
-                    viewModel.startLockSession { session ->
-                        LockActivity.start(context, "", session.strict)
+                    when {
+                        state.activeSession != null -> LockActivity.start(
+                            context,
+                            "",
+                            state.activeSession!!.strict,
+                        )
+                        !permissionStatus.hasBlockingPermissions -> startSession()
+                        state.blocklist.isEmpty() -> sheet = FocusSheet.Blocklist
+                        else -> startSession()
                     }
                 },
             ) {
-                Text("LOCK PHONE NOW")
+                Text(
+                    when {
+                        state.activeSession != null -> "RESUME SESSION"
+                        !permissionStatus.hasBlockingPermissions -> "START TIMER"
+                        state.blocklist.isEmpty() -> "CHOOSE APPS TO BLOCK"
+                        else -> "LOCK PHONE NOW"
+                    },
+                )
+            }
+            if (permissionStatus.hasBlockingPermissions &&
+                state.blocklist.isEmpty() && state.activeSession == null
+            ) {
+                TypoTextButton(text = "Sirf timer shuru karo", onClick = ::startSession)
             }
             Spacer(modifier = Modifier.height(Spacing.lg))
 
-            // Phase 13 graceful fallback: if blocking permissions were
-            // revoked, the session still starts as a plain timer — we
-            // just say so honestly and offer the fix. Never a dead-end.
+            // Permission denial never removes the basic timer, notes,
+            // habits or planner. Blocking stays honestly switched off.
             if (!permissionStatus.hasBlockingPermissions) {
                 Text(
-                    text = "Blocking permissions OFF hain — session sirf timer-mode mein chalega.",
+                    text = "Blocking permissions OFF hain — session sirf timer-mode mein chalega. Notes, habits aur planner bhi available hain.",
                     style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TypoTextButton(
-                    text = "Blocking ON kaise karein?",
+                    text = "Permission settings",
                     onClick = { showPermissionHelp = true },
                 )
+            } else if (state.blocklist.isEmpty() && state.activeSession == null) {
+                Text(
+                    text = "Blocking ke liye pehle ek app select karo. Sirf timer bhi shuru kar sakte ho.",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            TypoTextButton(
+                text = "15-sec guide + quick steps",
+                onClick = { showGuide = true },
+            )
         }
     }
 
@@ -266,6 +333,20 @@ fun FocusScreen(
             dismissButton = {
                 TextButton(onClick = { showPermissionHelp = false }) { Text("Cancel") }
             },
+        )
+    }
+
+    if (showGuide) {
+        VideoGuideDialog(
+            title = "Blocking kaise ON karein?",
+            steps = listOf(
+                "Allowed apps ke liye Suitcase, blocked apps ke liye Blocklist use karo.",
+                "Usage Access aur Accessibility ON karein — dono required hain.",
+                "Wapas Focus mein aao; status refresh hone ke baad LOCK PHONE NOW use karo.",
+                "Permission na ho to START TIMER use karo; notes, habits aur planner phir bhi kaam karenge.",
+            ),
+            videoResId = guideVideoResId,
+            onDismiss = { showGuide = false },
         )
     }
 

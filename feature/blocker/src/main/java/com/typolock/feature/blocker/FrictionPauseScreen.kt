@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +36,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.typolock.designsystem.component.TypoLockLogo
 import com.typolock.designsystem.component.TypoPrimaryButton
 import com.typolock.designsystem.theme.Motion
 import com.typolock.designsystem.theme.CarbonInk
@@ -45,6 +47,7 @@ import com.typolock.designsystem.theme.OffWhite
 import com.typolock.designsystem.theme.Spacing
 import com.typolock.platform.ActiveSession
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /**
@@ -68,6 +71,7 @@ fun FrictionPauseScreen(
         Random.nextInt(12, 19) to Random.nextInt(3, 6)
     }
     val isMath = frictionType == "math"
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         while (countdown > 0) {
@@ -102,11 +106,18 @@ fun FrictionPauseScreen(
             )
         }
         Spacer(modifier = Modifier.height(Spacing.md))
-        Text(
-            text = "$appLabel is paused",
-            style = MaterialTheme.typography.titleLarge,
-            color = OffWhite,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            TypoLockLogo(modifier = Modifier.size(32.dp))
+            Spacer(modifier = Modifier.size(Spacing.sm))
+            Text(
+                text = "$appLabel is paused",
+                style = MaterialTheme.typography.titleLarge,
+                color = OffWhite,
+            )
+        }
         Text(
             text = "Wait ${countdown}s to decide · $countdown",
             fontFamily = JetBrainsMono,
@@ -158,9 +169,7 @@ fun FrictionPauseScreen(
         Spacer(modifier = Modifier.height(Spacing.sm))
         TextButton(
             onClick = {
-                // Suspend call handled by the caller via runBlocking-free
-                // coroutine launch in the Activity layer.
-                kotlinx.coroutines.runBlocking { onOpenAnyway(blockedPackageName) }
+                scope.launch { onOpenAnyway(blockedPackageName) }
             },
             enabled = canOpenAnyway,
         ) {

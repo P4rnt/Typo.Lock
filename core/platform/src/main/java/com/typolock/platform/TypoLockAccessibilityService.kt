@@ -31,6 +31,9 @@ class TypoLockAccessibilityService : AccessibilityService() {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val packageName = event.packageName?.toString() ?: return
         if (packageName == this.packageName) return
+        // Permission revocation must immediately disable blocking, even
+        // when a planner/widget session is still active.
+        if (!PermissionChecker.checkAll(this).hasBlockingPermissions) return
 
         val now = System.currentTimeMillis()
         if (packageName == lastHandledPackage && now - lastHandledAt < DEBOUNCE_MS) return

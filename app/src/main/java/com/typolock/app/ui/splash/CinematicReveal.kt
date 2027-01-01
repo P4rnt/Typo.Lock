@@ -11,7 +11,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,9 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -50,12 +47,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.typolock.designsystem.component.TypoLockLogo
 import com.typolock.designsystem.icons.CalendarDays
 import com.typolock.designsystem.icons.CircleCheck
 import com.typolock.designsystem.icons.NotebookPen
 import com.typolock.designsystem.icons.Timer
-import com.typolock.designsystem.theme.CarbonElevated
 import com.typolock.designsystem.theme.CarbonInk
+import com.typolock.designsystem.theme.InkBlack
 import com.typolock.designsystem.theme.JetBrainsMono
 import com.typolock.designsystem.theme.MutedSlate
 import com.typolock.designsystem.theme.NeonOrange
@@ -214,7 +212,7 @@ fun CinematicReveal(
 private fun Modifier.graphicsLayerScale(scale: Float): Modifier =
     this.graphicsLayer { scaleX = scale; scaleY = scale }
 
-/** Animated brand mark: keycap + padlock + orange cursor bar (Canvas-drawn). */
+/** Animated brand mark shared by the cinematic reveal and the launcher. */
 @Composable
 private fun AnimatedLogo(
     keyScale: Float,
@@ -222,56 +220,15 @@ private fun AnimatedLogo(
     cursorAlpha: Float,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    TypoLockLogo(
         modifier = modifier.graphicsLayerScale(keyScale),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val c = center
-            val keyHalf = size.minDimension * 0.38f
-            // Keycap
-            drawRoundRect(
-                color = CarbonElevated,
-                topLeft = Offset(c.x - keyHalf, c.y - keyHalf),
-                size = androidx.compose.ui.geometry.Size(keyHalf * 2, keyHalf * 2),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx()),
-            )
-            drawRoundRect(
-                color = OffWhite,
-                topLeft = Offset(c.x - keyHalf, c.y - keyHalf),
-                size = androidx.compose.ui.geometry.Size(keyHalf * 2, keyHalf * 2),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx()),
-                style = Stroke(width = 2.dp.toPx()),
-            )
-            // Padlock body
-            val bodyW = keyHalf * 0.72f
-            val bodyH = bodyW * 0.62f
-            val bodyTop = c.y + keyHalf * 0.08f
-            drawRoundRect(
-                color = OffWhite,
-                topLeft = Offset(c.x - bodyW / 2, bodyTop),
-                size = androidx.compose.ui.geometry.Size(bodyW, bodyH),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()),
-            )
-            // Shackle (arc above the body, rotates open on unlock)
-            drawArc(
-                color = OffWhite,
-                startAngle = 180f - shackleRotationDeg,
-                sweepAngle = 180f,
-                useCenter = false,
-                topLeft = Offset(c.x - bodyW * 0.28f, bodyTop - bodyW * 0.32f),
-                size = androidx.compose.ui.geometry.Size(bodyW * 0.56f, bodyW * 0.32f),
-                style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round),
-            )
-            // Orange cursor bar
-            drawRoundRect(
-                color = SignalOrange.copy(alpha = cursorAlpha),
-                topLeft = Offset(c.x + keyHalf * 0.52f, c.y - keyHalf * 0.45f),
-                size = androidx.compose.ui.geometry.Size(5.dp.toPx(), keyHalf * 0.9f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.5.dp.toPx()),
-            )
-        }
-    }
+        keyScale = 1f,
+        shackleRotationDeg = shackleRotationDeg,
+        cursorAlpha = cursorAlpha,
+        innerColor = Color.White,
+        lockColor = InkBlack,
+        cursorColor = SignalOrange,
+    )
 }
 
 /** Wordmark letters stagger in, 40ms apart. The dot is always orange. */

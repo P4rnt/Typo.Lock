@@ -42,8 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.typolock.platform.Haptics
+import com.typolock.designsystem.component.TypoLockLogo
 import com.typolock.designsystem.icons.LifeBuoy
-import com.typolock.designsystem.icons.Lock
 import com.typolock.designsystem.theme.CarbonInk
 import com.typolock.designsystem.theme.CourierPrime
 import com.typolock.designsystem.theme.JetBrainsMono
@@ -96,7 +96,7 @@ fun ActiveLockScreen(
             .padding(horizontal = Spacing.xl, vertical = Spacing.xl),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lock, contentDescription = null, tint = NeonOrange, modifier = Modifier.size(18.dp))
+            TypoLockLogo(modifier = Modifier.size(32.dp))
             Spacer(modifier = Modifier.size(Spacing.sm))
             Text(
                 text = "${session.modeName.uppercase()} ACTIVE",

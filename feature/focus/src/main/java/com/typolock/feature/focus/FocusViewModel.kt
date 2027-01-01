@@ -31,6 +31,7 @@ data class FocusUiState(
     val allowlist: List<AppEntry> = emptyList(),
     val blocklist: List<AppEntry> = emptyList(),
     val installedApps: List<AppEntry> = emptyList(),
+    val activeSession: ActiveSession? = null,
     val isLoading: Boolean = true,
 ) {
     val selectedMode: FocusMode? get() = modes.firstOrNull { it.id == selectedModeId }
@@ -57,6 +58,7 @@ class FocusViewModel(
     val state: StateFlow<FocusUiState> = _state.asStateFlow()
 
     init {
+        refreshActiveSession()
         viewModelScope.launch {
             var preferredModeId: String? = null
             settingsRepository.settings.collectLatest { settings ->
@@ -100,6 +102,13 @@ class FocusViewModel(
         viewModelScope.launch {
             _state.update { it.copy(installedApps = focusRepository.getInstalledApps()) }
         }
+    }
+
+    /** Refresh the live session after returning from a timer or lock screen. */
+    fun refreshActiveSession() {
+        val session = sessionManager.getActiveSession()
+            ?.takeIf { it.endsAt > System.currentTimeMillis() }
+        _state.update { it.copy(activeSession = session) }
     }
 
     private fun selectMode(modeId: String, keepDuration: Boolean) {
@@ -166,6 +175,13 @@ class FocusViewModel(
         val state = _state.value
         val mode = state.selectedMode ?: return
         viewModelScope.launch {
+            val existing = sessionManager.getActiveSession()
+                ?.takeIf { it.endsAt > System.currentTimeMillis() }
+            if (existing != null) {
+                _state.update { it.copy(activeSession = existing) }
+                onStarted(existing)
+                return@launch
+            }
             val session = sessionManager.startSession(
                 modeId = mode.id,
                 modeName = mode.name,
@@ -174,6 +190,7 @@ class FocusViewModel(
                 allowlist = state.allowlist,
                 blocklist = state.blocklist,
             )
+            _state.update { it.copy(activeSession = session) }
             onStarted(session)
         }
     }
