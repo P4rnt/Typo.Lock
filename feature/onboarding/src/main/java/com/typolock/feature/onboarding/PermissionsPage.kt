@@ -179,7 +179,22 @@ fun PermissionsPage(
         )
 
         Spacer(modifier = Modifier.height(Spacing.lg))
+        // Permission grants are optional for first-run navigation. Users can
+        // always enter the app in timer-only mode and enable blocking later.
         TypoPrimaryButton(
+            onClick = onNotNow,
+        ) {
+            Text("Continue without permissions")
+        }
+        Spacer(modifier = Modifier.height(Spacing.xs))
+        Text(
+            text = "Timer aur notes abhi use kar sakte ho. App ke Settings se blocking baad mein enable kar lena.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(Spacing.sm))
+        TypoTextButton(
+            text = if (status.hasBlockingPermissions) "Permissions complete — start app" else "Enable permissions for app blocking",
             onClick = {
                 when {
                     !status.usageAccess -> PermissionIntents.usageAccess(context)
@@ -187,11 +202,7 @@ fun PermissionsPage(
                     else -> onFinish()
                 }
             },
-        ) {
-            Text(if (status.hasBlockingPermissions) "Let's go" else "ENABLE & START")
-        }
-        Spacer(modifier = Modifier.height(Spacing.xs))
-        TypoTextButton(text = "Not now — sirf timer use karunga", onClick = onNotNow)
+        )
     }
 
     if (showDisclosure) {
