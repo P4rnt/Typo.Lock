@@ -39,8 +39,10 @@ class SplashActivity : ComponentActivity() {
                         RevealVariant.Full
                     },
                     onFinished = {
-                        LaunchPreferences.markLaunched(this@SplashActivity)
-                        startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+                        runCatching { LaunchPreferences.markLaunched(this@SplashActivity) }
+                        runCatching {
+                            startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+                        }
                         finish()
                     },
                 )

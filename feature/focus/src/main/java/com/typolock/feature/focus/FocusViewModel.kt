@@ -83,7 +83,10 @@ class FocusViewModel(
             }
         }
         viewModelScope.launch {
-            _state.update { it.copy(installedApps = focusRepository.getInstalledApps()) }
+            // Best-effort: on some OEM builds the package query can throw;
+            // the picker simply stays empty instead of crashing Focus Home.
+            val apps = runCatching { focusRepository.getInstalledApps() }.getOrDefault(emptyList())
+            _state.update { it.copy(installedApps = apps) }
         }
     }
 
