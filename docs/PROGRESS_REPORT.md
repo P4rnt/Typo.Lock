@@ -48,6 +48,12 @@ Source inspection confirms that:
 
 No source-level evidence currently proves that skipping a permission should prevent app entry. However, full lifecycle/UI instrumentation and physical-device tests have not been run. The asynchronous DataStore completion path has no explicit in-flight/error UI, so it remains a reliability test priority. If a real device still exits, a crash stack trace is required to distinguish an onboarding state issue from an unrelated startup crash.
 
+## Latest reliability change
+
+A source-level UX defect was found in the permission setup action: the “Enable permissions for app blocking” button previously sent users to Usage Access first, even though Usage Access is optional and Accessibility is the actual blocker gate. The action now opens the Accessibility disclosure/settings first, and the section label no longer implies Usage Access is required. Commit: `846cf394a5ca48483106ee2a47045a88f5e15dc6`.
+
+CI for this code change is queued as [run #220](https://github.com/P4rnt/Typo.Lock/actions/runs/53133404379); it is not yet validated. Do not treat this change as CI-passed until that run completes.
+
 ## Screen audit findings
 
 The detailed S00–S29 matrix is in `docs/SCREEN_IMPLEMENTATION_AUDIT.md`. Key findings:
