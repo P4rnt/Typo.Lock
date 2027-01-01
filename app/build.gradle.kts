@@ -14,19 +14,6 @@ val appVersionName: String =
     providers.gradleProperty("versionName").orNull
         ?: System.getenv("VERSION_NAME")
         ?: "1.0.0"
-// Phase 14: Supabase publishable config via env or local.properties
-// (SUPABASE_URL / SUPABASE_ANON_KEY). Empty = cloud disabled, app fully
-// offline. Publishable keys are designed to ship in apps; RLS does the
-// protection. See docs/play-store/release.md.
-val supabaseLocalProps = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use(::load)
-}
-fun supabaseConfig(envName: String, propName: String): String =
-    System.getenv(envName)?.takeIf { it.isNotBlank() }
-        ?: supabaseLocalProps.getProperty(propName)
-        ?: ""
-
 val appVersionCode: Int =
     (providers.gradleProperty("versionCode").orNull
         ?: System.getenv("VERSION_CODE"))?.toIntOrNull() ?: 1
@@ -44,12 +31,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "SUPABASE_URL", "\"${supabaseConfig("SUPABASE_URL", "supabase.url")}\"")
-        buildConfigField(
-            "String",
-            "SUPABASE_ANON_KEY",
-            "\"${supabaseConfig("SUPABASE_ANON_KEY", "supabase.anon.key")}\"",
-        )
     }
 
     // Release signing: CI env vars first (RELEASE_*), then
@@ -121,7 +102,6 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
     packaging {
         resources {
@@ -139,7 +119,6 @@ dependencies {
     implementation(project(":core:platform"))
     implementation(project(":domain"))
     implementation(project(":data"))
-    implementation(libs.supabase.auth)
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:focus"))
     implementation(project(":feature:blocker"))
