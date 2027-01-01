@@ -54,7 +54,11 @@ import com.typolock.designsystem.icons.CalendarDays
 import com.typolock.designsystem.icons.CircleCheck
 import com.typolock.designsystem.icons.NotebookPen
 import com.typolock.designsystem.icons.Timer
-import com.typolock.designsystem.theme.CarbonElevated
+import com.typolock.designsystem.theme.BrandMarkKeycap
+import com.typolock.designsystem.theme.BrandMarkRim
+import com.typolock.designsystem.theme.BrandMarkPlate
+import com.typolock.designsystem.theme.BrandMarkLock
+import com.typolock.designsystem.theme.BrandMarkCursor
 import com.typolock.designsystem.theme.CarbonInk
 import com.typolock.designsystem.theme.JetBrainsMono
 import com.typolock.designsystem.theme.MutedSlate
@@ -237,19 +241,19 @@ private fun AnimatedLogo(
             val outerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.14f)
 
             drawRoundRect(
-                color = CarbonElevated,
+                color = BrandMarkKeycap,
                 topLeft = Offset(outerTop.x, outerTop.y + unit * 0.025f),
                 size = outerSize,
                 cornerRadius = outerRadius,
             )
             drawRoundRect(
-                color = androidx.compose.ui.graphics.Color(0xFF343438),
+                color = BrandMarkRim,
                 topLeft = Offset(outerTop.x + unit * 0.035f, outerTop.y + unit * 0.035f),
                 size = androidx.compose.ui.geometry.Size(outerSize.width - unit * 0.07f, outerSize.height - unit * 0.07f),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.115f),
             )
             drawRoundRect(
-                color = OffWhite,
+                color = BrandMarkPlate,
                 topLeft = Offset(outerTop.x + unit * 0.105f, outerTop.y + unit * 0.105f),
                 size = androidx.compose.ui.geometry.Size(outerSize.width - unit * 0.21f, outerSize.height - unit * 0.21f),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.085f),
@@ -259,13 +263,13 @@ private fun AnimatedLogo(
             val bodyH = unit * 0.245f
             val bodyTop = c.y + unit * 0.015f
             drawRoundRect(
-                color = CarbonInk,
+                color = BrandMarkLock,
                 topLeft = Offset(c.x - bodyW / 2, bodyTop),
                 size = androidx.compose.ui.geometry.Size(bodyW, bodyH),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.055f),
             )
             drawArc(
-                color = CarbonInk,
+                color = BrandMarkLock,
                 startAngle = 180f - shackleRotationDeg,
                 sweepAngle = 180f,
                 useCenter = false,
@@ -274,7 +278,7 @@ private fun AnimatedLogo(
                 style = Stroke(width = unit * 0.052f, cap = StrokeCap.Round),
             )
             drawRoundRect(
-                color = SignalOrange.copy(alpha = cursorAlpha),
+                color = BrandMarkCursor.copy(alpha = cursorAlpha),
                 topLeft = Offset(c.x - unit * 0.018f, bodyTop + bodyH * 0.25f),
                 size = androidx.compose.ui.geometry.Size(unit * 0.036f, bodyH * 0.50f),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(unit * 0.018f),
