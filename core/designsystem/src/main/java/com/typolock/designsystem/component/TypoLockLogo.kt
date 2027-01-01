@@ -3,7 +3,7 @@ package com.typolock.designsystem.component
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.graphicsLayer
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -41,7 +41,7 @@ fun TypoLockLogo(
     ) {
         val unit = size.minDimension / 108f
         fun point(x: Float, y: Float) = Offset(x * unit, y * unit)
-        fun box(x: Float, y: Float, width: Float, height: Float) =
+        fun box(width: Float, height: Float) =
             Size(width * unit, height * unit)
 
         // Soft keycap shadow and the dark outer key.
