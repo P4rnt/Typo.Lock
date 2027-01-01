@@ -10,16 +10,18 @@ class RouteSerializationTest {
 
     @Test
     fun focusRouteCanBeSerializedForTheStartDestination() {
-        val encoded = Json.encodeToString(AppRoute.Focus)
+        val serializer = AppRoute.Focus.serializer()
+        val encoded = Json.encodeToString(serializer, AppRoute.Focus)
 
-        assertEquals(AppRoute.Focus, Json.decodeFromString<AppRoute.Focus>(encoded))
+        assertEquals(AppRoute.Focus, Json.decodeFromString(serializer, encoded))
     }
 
     @Test
     fun noteEditorRouteRoundTrips() {
+        val serializer = AppRoute.NoteEditor.serializer()
         val route = AppRoute.NoteEditor(noteId = 42L)
-        val encoded = Json.encodeToString(route)
+        val encoded = Json.encodeToString(serializer, route)
 
-        assertEquals(route, Json.decodeFromString<AppRoute.NoteEditor>(encoded))
+        assertEquals(route, Json.decodeFromString(serializer, encoded))
     }
 }
