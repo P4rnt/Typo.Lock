@@ -15,6 +15,8 @@ import com.typolock.platform.SessionForegroundService
 import com.typolock.platform.SessionStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -43,6 +45,10 @@ class SessionManager(
     private val database: TypoLockDatabase,
     private val sessionStore: SessionStore,
 ) {
+
+    // A lock screen can receive completion callbacks from multiple lifecycle paths.
+    // Serialize finalization so one session cannot award duplicate tower floors.
+    private val finalizationMutex = Mutex()
 
     suspend fun startSession(
         modeId: String,
@@ -85,15 +91,21 @@ class SessionManager(
     }
 
     suspend fun finalizeSession(reason: SessionEndReason): SessionSummary? = withContext(Dispatchers.IO) {
-        val session = sessionStore.load() ?: return@withContext null
-        val now = System.currentTimeMillis()
-        val status = when (reason) {
-            SessionEndReason.COMPLETED -> FocusSession.STATUS_COMPLETED
-            SessionEndReason.ENDED_EARLY -> FocusSession.STATUS_ENDED_EARLY
-            SessionEndReason.PARACHUTE -> FocusSession.STATUS_PARACHUTE
-        }
-        val row = database.focusSessionDao().getById(session.sessionId)
-        if (row != null) {
+        finalizationMutex.withLock {
+            val session = sessionStore.load() ?: return@withLock null
+            val row = database.focusSessionDao().getById(session.sessionId)
+                ?: return@withLock null
+            // Finalization is idempotent: only a RUNNING row may transition or
+            // award completion side-effects. Keep the live store if the DB row
+            // cannot be found so recovery does not silently discard the session.
+            if (row.status != FocusSession.STATUS_RUNNING) return@withLock null
+
+            val now = System.currentTimeMillis()
+            val status = when (reason) {
+                SessionEndReason.COMPLETED -> FocusSession.STATUS_COMPLETED
+                SessionEndReason.ENDED_EARLY -> FocusSession.STATUS_ENDED_EARLY
+                SessionEndReason.PARACHUTE -> FocusSession.STATUS_PARACHUTE
+            }
             database.focusSessionDao().update(
                 row.copy(
                     endedAt = now,
@@ -101,49 +113,48 @@ class SessionManager(
                     parachuteUsed = session.parachuteUsed || reason == SessionEndReason.PARACHUTE,
                 ),
             )
-        }
 
-        var floorBuilt = false
-        var habitAutoTicked = false
-        if (reason == SessionEndReason.COMPLETED) {
-            database.towerFloorDao().insert(
-                TowerFloor(sessionId = session.sessionId, builtAt = now),
-            )
-            floorBuilt = true
-            // Auto-tick the habit linked to this mode (source = focus).
-            val linked = database.habitDao().getByLinkedMode(session.modeId)
-            if (linked != null) {
-                database.habitLogDao().insert(
-                    HabitLog(
-                        habitId = linked.id,
-                        localDate = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
-                        value = session.plannedMin,
-                        source = HabitLog.SOURCE_FOCUS,
-                        completedAt = now,
-                    ),
+            var floorBuilt = false
+            var habitAutoTicked = false
+            if (reason == SessionEndReason.COMPLETED) {
+                database.towerFloorDao().insert(
+                    TowerFloor(sessionId = session.sessionId, builtAt = now),
                 )
-                habitAutoTicked = true
+                floorBuilt = true
+                val linked = database.habitDao().getByLinkedMode(session.modeId)
+                if (linked != null) {
+                    database.habitLogDao().insert(
+                        HabitLog(
+                            habitId = linked.id,
+                            localDate = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
+                            value = session.plannedMin,
+                            source = HabitLog.SOURCE_FOCUS,
+                            completedAt = now,
+                        ),
+                    )
+                    habitAutoTicked = true
+                }
             }
-        }
 
-        if (reason == SessionEndReason.COMPLETED) {
-            Haptics.confirm(context)
-            AppSoundPlayer.playNamed(context, "sound_chime")
-        }
-        sessionStore.clear()
-        WidgetUpdater.updateAll(context)
-        SessionForegroundService.stop(context)
+            if (reason == SessionEndReason.COMPLETED) {
+                Haptics.confirm(context)
+                AppSoundPlayer.playNamed(context, "sound_chime")
+            }
+            sessionStore.clear()
+            WidgetUpdater.updateAll(context)
+            SessionForegroundService.stop(context)
 
-        SessionSummary(
-            sessionId = session.sessionId,
-            modeName = session.modeName,
-            plannedMin = session.plannedMin,
-            focusedMin = ((now - session.startedAt) / 60_000).toInt().coerceAtLeast(1),
-            distractionCount = session.distractionCount,
-            floorBuilt = floorBuilt,
-            habitAutoTicked = habitAutoTicked,
-            parachuteUsed = reason == SessionEndReason.PARACHUTE,
-        )
+            SessionSummary(
+                sessionId = session.sessionId,
+                modeName = session.modeName,
+                plannedMin = session.plannedMin,
+                focusedMin = ((now - session.startedAt) / 60_000).toInt().coerceAtLeast(1),
+                distractionCount = session.distractionCount,
+                floorBuilt = floorBuilt,
+                habitAutoTicked = habitAutoTicked,
+                parachuteUsed = reason == SessionEndReason.PARACHUTE,
+            )
+        }
     }
 
     fun getActiveSession(): ActiveSession? = sessionStore.load()

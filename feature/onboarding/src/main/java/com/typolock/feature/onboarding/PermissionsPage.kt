@@ -55,9 +55,10 @@ import com.typolock.platform.PermissionIntents
 
 /**
  * Permission trust flow with an explicit required/optional split.
- * Blocking needs Usage Access + Accessibility. Notifications and exact
- * alarms are optional; timer, notes, habits and planner remain available
- * when any permission is denied or incomplete.
+ * Blocking needs Accessibility only. Usage Access is optional for stats;
+ * notifications and exact alarms are optional for reminders/Auto-Block.
+ * Timer, notes, habits and planner remain available when any permission
+ * is denied or incomplete.
  */
 @Composable
 fun PermissionsPage(
@@ -150,7 +151,7 @@ fun PermissionsPage(
         }
 
         Spacer(modifier = Modifier.height(Spacing.xl))
-        SectionLabel("REQUIRED · BLOCKING")
+        SectionLabel("ACCESS STATUS")
         Spacer(modifier = Modifier.height(Spacing.sm))
         PermissionRow(
             icon = ChartColumn,
@@ -242,10 +243,12 @@ fun PermissionsPage(
             TypoTextButton(
                 text = "Enable permissions for app blocking",
                 onClick = {
-                    when {
-                        !status.usageAccess -> PermissionIntents.usageAccess(context)
-                        !status.accessibility -> showDisclosure = true
-                        else -> onFinish()
+                    // Usage Access is optional (stats only). Do not send users
+                    // there before the actual blocker permission.
+                    if (!status.accessibility) {
+                        showDisclosure = true
+                    } else {
+                        onFinish()
                     }
                 },
             )

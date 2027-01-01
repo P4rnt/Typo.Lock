@@ -4,7 +4,7 @@ Take back your brain. Type. Plan. Focus.
 
 4-in-1 Android Native app — **Focus/Blocker, Habits, Planner and Typewriter Notes** in one calm, tactile instrument. Kotlin + Jetpack Compose, offline-first.
 
-> Full build plan (14 phases, cinematic reveal spec, missing-gaps checklist): [`PLAN.md`](PLAN.md)
+ > Full build plan (14 phases, cinematic reveal spec, missing-gaps checklist): [`PLAN.md`](PLAN.md) · [Android module architecture](docs/ARCHITECTURE.md)
 
 ## Status
 
@@ -22,7 +22,7 @@ Take back your brain. Type. Plan. Focus.
 - **Phase 11 — Home-screen Widgets:** ✅ 4 Glance widgets (Focus one-tap start, Habits tick-from-widget, Streak, Quote→note), Paper/Carbon/Orange styles.
 - **Phase 12 — Polish + Sound/Haptic System:** ✅ cross-pillar wiring (incl. brain-dump deep link), gated haptics/sounds with silent-mode mute, Motion timing tokens.
 - **Phase 13 — QA + Play Launch prep:** ✅ in-app OEM battery guide, expanded never-block emergency policy, dial perf + TalkBack, colour-blind heatmap, 48dp targets, API 36, R8 release CI + signed-AAB workflow, full Play listing/Data Safety/privacy docs in `docs/play-store/`. User-side remaining: keystore+secrets, screenshots/video, 20+ closed testers.
-- **Phase 14 (partly) — Offline slices + Supabase foundation:** ✅ exam presets (JEE/NEET/UPSC/Night), on-device Insights screen, planner now-line, backup import UI, EN/Hinglish/Hindi setting + per-language widget quotes; Supabase project+schema (owner-only RLS) and Android client skeleton (null when unconfigured → fully offline). Later: auth/sync UI, Wear OS, Calendar sync, full localization.
+- **Phase 14 — Offline slices:** ✅ exam presets (JEE/NEET/UPSC/Night), on-device Insights screen, planner now-line, backup import UI, EN/Hinglish/Hindi setting + per-language widget quotes. The Android app remains offline-first; unfinished cloud/auth/sync scaffolding is not shipped.
 
 ## Build
 
@@ -35,18 +35,25 @@ Take back your brain. Type. Plan. Focus.
 
 App ID: `com.typolock.app` · minSdk 21 · targetSdk 36 (API 36 since Phase 13).
 
-## Modules
+## Project structure
 
-| Module | Phase |
+The repository contains the Android application and its build, test, signing, and Play Store release documentation. There is no separate website or web-app source in this repository.
+
+| Path | Responsibility |
 |---|---|
-| `:app` | 0 — entry point |
-| `:core:common`, `:core:designsystem` | 0–1 |
-| `:core:database`, `:domain`, `:data` | 3 |
-| `:core:platform` | 6 (blocker engine) |
-| `:feature:onboarding`, `:feature:focus`, `:feature:blocker`, `:feature:habits`, `:feature:planner`, `:feature:notes`, `:feature:profile` | 4–10 |
+| `:app` | Android application entry point, manifest, navigation and launcher resources |
+| `:core:common` | Shared state and constants |
+| `:core:designsystem` | Compose theme, typography, icons and reusable UI components |
+| `:core:database` | Room entities, DAOs, schema and migrations |
+| `:domain` | Platform-independent models, rules and repository contracts |
+| `:data` | Offline repositories, DataStore, export/import, reminders and widgets |
+| `:core:platform` | Android permissions, AccessibilityService, foreground service, haptics and installed-app integration |
+| `:feature:onboarding`, `:feature:focus`, `:feature:blocker`, `:feature:habits`, `:feature:planner`, `:feature:notes`, `:feature:profile` | User-facing Compose feature modules |
 
 ## Notes
 
-- Release signing reads from git-ignored `local.properties` — no keystore is ever committed.
+- The private Play Store release keystore is read from git-ignored `local.properties` or GitHub secrets and is never committed. The separate public demo key is committed only to keep sideload-test APK signatures stable.
 - CI (`.github/workflows/ci.yml`) builds the debug APK, runs lint and unit tests on every push/PR.
-- Tagged/manual releases publish a signed APK on GitHub Releases and retain the signed AAB + mapping as workflow artifacts.
+- `.github/workflows/apk.yml` builds a consistently demo-signed APK for sideload testing.
+- `.github/workflows/release.yml` builds Play Store APK/AAB outputs when the private release-signing secrets are configured.
+- `docs/play-store/` contains the release, privacy, QA and store-listing material.
