@@ -95,16 +95,9 @@ object PermissionIntents {
     }
 
     fun accessibility(context: Context) {
-        val component = ComponentName(context.packageName, BlockerService.CLASS_NAME)
-        val detailed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS).apply {
-                putExtra(Settings.EXTRA_ACCESSIBILITY_SERVICE_COMPONENT_NAME, component.flattenToString())
-            }
-        } else {
-            null
-        }
-        val generic = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-        openSettings(context, detailed, generic)
+        // ACTION_ACCESSIBILITY_DETAILS_SETTINGS is not exposed by every
+        // compileSdk/API surface. The generic page is supported broadly.
+        openSettings(context, null, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     fun exactAlarms(context: Context) {
