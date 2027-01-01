@@ -26,6 +26,7 @@ class SessionStore(context: Context) {
             .putString(KEY_BLOCKLIST, session.blocklist.joinToString(","))
             .putInt(KEY_DISTRACTIONS, session.distractionCount)
             .putBoolean(KEY_PARACHUTE, session.parachuteUsed)
+            .putBoolean(KEY_BLOCKING_ENABLED, session.blockingEnabled)
             .commit()
     }
 
@@ -45,6 +46,7 @@ class SessionStore(context: Context) {
                 ?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet(),
             distractionCount = prefs.getInt(KEY_DISTRACTIONS, 0),
             parachuteUsed = prefs.getBoolean(KEY_PARACHUTE, false),
+            blockingEnabled = prefs.getBoolean(KEY_BLOCKING_ENABLED, true),
         )
     }
 
@@ -80,5 +82,6 @@ class SessionStore(context: Context) {
         const val KEY_BLOCKLIST = "blocklist"
         const val KEY_DISTRACTIONS = "distraction_count"
         const val KEY_PARACHUTE = "parachute_used"
+        const val KEY_BLOCKING_ENABLED = "blocking_enabled"
     }
 }

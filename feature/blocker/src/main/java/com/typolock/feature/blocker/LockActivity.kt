@@ -99,13 +99,18 @@ class LockActivity : ComponentActivity() {
                             onWriteBrainDump = { openBrainDump() },
                             onBreak = { finish() },
                         )
+                        session == null && !state.sessionLoaded -> {
+                            // The initial null is only loading state. Do not
+                            // finish before the persisted session is read.
+                            Box(modifier = Modifier.fillMaxSize())
+                        }
                         session == null -> {
-                            // Session already ended (e.g. timer expired while
-                            // navigating here) — never trap the user.
+                            // The stored session is gone or already ended —
+                            // never trap the user after loading completes.
                             LaunchedEffect(Unit) { finish() }
                             Box(modifier = Modifier.fillMaxSize())
                         }
-                        !blockingAvailable -> TimerSessionScreen(
+                        !blockingAvailable || !session.blockingEnabled -> TimerSessionScreen(
                             session = session,
                             onComplete = viewModel::completeSession,
                             onEnd = {
@@ -151,7 +156,9 @@ class LockActivity : ComponentActivity() {
                 override fun handleOnBackPressed() {
                     // Timer-only mode is escapable; the session keeps
                     // running. Strict/Friction locks remain non-dismissible.
-                    if (!blockingAvailable) finish()
+                    if (!blockingAvailable || viewModel.state.value.session?.blockingEnabled == false) {
+                        finish()
+                    }
                 }
             },
         )

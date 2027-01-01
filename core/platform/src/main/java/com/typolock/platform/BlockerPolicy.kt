@@ -76,6 +76,7 @@ object BlockerPolicy {
     ): BlockDecision {
         if (session == null) return BlockDecision.Allow
         if (now >= session.endsAt) return BlockDecision.Allow
+        if (!session.blockingEnabled) return BlockDecision.Allow
         if (packageName == ownPackageName) return BlockDecision.Allow
         if (isNeverBlockPackage(packageName)) return BlockDecision.Allow
         if (packageName in session.allowlist) return BlockDecision.Allow

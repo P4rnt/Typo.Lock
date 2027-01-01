@@ -45,6 +45,7 @@ class TypoLockAccessibilityService : AccessibilityService() {
             sessionStore.clear()
             return
         }
+        if (!session.blockingEnabled) return
 
         when (BlockerPolicy.decide(packageName, session, passStore.load(packageName), now, this.packageName)) {
             BlockDecision.Allow -> Unit

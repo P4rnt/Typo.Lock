@@ -66,6 +66,15 @@ class BlockerPolicyTest {
     }
 
     @Test
+    fun timerOnlySessionNeverBlocks() {
+        val timerOnly = session.copy(blockingEnabled = false)
+        assertEquals(
+            BlockDecision.Allow,
+            BlockerPolicy.decide("com.instagram.android", timerOnly, null, now, "com.typolock.app"),
+        )
+    }
+
+    @Test
     fun blockedAppInStrictModeBlocks() {
         assertEquals(
             BlockDecision.BlockStrict,

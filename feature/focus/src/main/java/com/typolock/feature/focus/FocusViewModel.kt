@@ -171,7 +171,10 @@ class FocusViewModel(
     }
 
     /** Start a real session via [SessionManager] and hand the session to the caller (opens LockActivity). */
-    fun startLockSession(onStarted: (ActiveSession) -> Unit) {
+    fun startLockSession(
+        blockingEnabled: Boolean = true,
+        onStarted: (ActiveSession) -> Unit,
+    ) {
         val state = _state.value
         val mode = state.selectedMode ?: return
         viewModelScope.launch {
@@ -189,6 +192,7 @@ class FocusViewModel(
                 strict = mode.strictDefault,
                 allowlist = state.allowlist,
                 blocklist = state.blocklist,
+                blockingEnabled = blockingEnabled,
             )
             _state.update { it.copy(activeSession = session) }
             onStarted(session)

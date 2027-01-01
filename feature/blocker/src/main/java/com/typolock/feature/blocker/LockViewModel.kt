@@ -26,6 +26,7 @@ data class LockUiState(
     val parachuteLimit: Int = 2,
     val frictionType: String = "breathing",
     val summary: SessionSummary? = null,
+    val sessionLoaded: Boolean = false,
 ) {
     val parachutesLeft: Int get() = (parachuteLimit - parachutesUsedThisMonth).coerceAtLeast(0)
 }
@@ -47,11 +48,15 @@ class LockViewModel(
 
     init {
         viewModelScope.launch {
+            val session = sessionManager.getActiveSession()
+            val towerFloorCount = sessionManager.getTowerFloorCount()
+            val parachutesUsed = sessionManager.getParachutesUsedThisMonth()
             _state.update {
                 it.copy(
-                    session = sessionManager.getActiveSession(),
-                    towerFloorCount = sessionManager.getTowerFloorCount(),
-                    parachutesUsedThisMonth = sessionManager.getParachutesUsedThisMonth(),
+                    session = session,
+                    towerFloorCount = towerFloorCount,
+                    parachutesUsedThisMonth = parachutesUsed,
+                    sessionLoaded = true,
                 )
             }
         }

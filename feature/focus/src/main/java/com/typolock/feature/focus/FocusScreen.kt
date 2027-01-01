@@ -92,8 +92,10 @@ fun FocusScreen(
     var sheet by remember { mutableStateOf<FocusSheet>(FocusSheet.None) }
     var editingMode by remember { mutableStateOf<FocusMode?>(null) }
 
-    fun startSession() {
-        viewModel.startLockSession { session ->
+    fun startSession(timerOnly: Boolean = false) {
+        viewModel.startLockSession(
+            blockingEnabled = permissionStatus.hasBlockingPermissions && !timerOnly,
+        ) { session ->
             LockActivity.start(context, "", session.strict)
         }
     }
@@ -253,7 +255,7 @@ fun FocusScreen(
                             "",
                             state.activeSession!!.strict,
                         )
-                        !permissionStatus.hasBlockingPermissions -> startSession()
+                        !permissionStatus.hasBlockingPermissions -> startSession(timerOnly = true)
                         state.blocklist.isEmpty() -> sheet = FocusSheet.Blocklist
                         else -> startSession()
                     }
@@ -271,7 +273,10 @@ fun FocusScreen(
             if (permissionStatus.hasBlockingPermissions &&
                 state.blocklist.isEmpty() && state.activeSession == null
             ) {
-                TypoTextButton(text = "Sirf timer shuru karo", onClick = ::startSession)
+                TypoTextButton(
+                    text = "Sirf timer shuru karo",
+                    onClick = { startSession(timerOnly = true) },
+                )
             }
             Spacer(modifier = Modifier.height(Spacing.lg))
 
