@@ -79,7 +79,11 @@ class TypoLockApplication : Application(), com.typolock.data.session.AppServices
     override fun onCreate() {
         super.onCreate()
         scope.launch {
-            DatabaseSeeder(database.modeDao(), database.allowlistDao()).seedIfNeeded()
+            // Crash-safe: a failed seed (corrupt/old DB on a phone that
+            // upgraded from an early build) must never kill app startup.
+            runCatching {
+                DatabaseSeeder(database.modeDao(), database.allowlistDao()).seedIfNeeded()
+            }
             // Phase 8: (re)schedule future Auto-Block alarms on every start.
             runCatching { plannerRepository.rescheduleAutoBlocks() }
             // Phase 11: keep home-screen widgets fresh (15-min periodic refresh).
