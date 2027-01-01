@@ -493,7 +493,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 > unsigned release every push; signed AAB via release.yml (tag vX.Y.Z → versionCode
 > major*10000+minor*100+patch, RELEASE_* secrets); keystore script + offline-backup docs.
 > Play pack in docs/play-store/: listing copy + 8-shot list + 30s video script, generated
- > feature-graphic.png (1024×500), Data Safety answers + reviewer notes, privacy policy (publish on a public URL), QA/closed-testing checklists.
+> feature-graphic.png (1024×500), Data Safety answers + reviewer notes, privacy policy (publish on a public URL), QA/closed-testing checklists.
 > **Pending user-side (cannot be done in repo):** create keystore (scripts/) + add GitHub secrets;
 > publish the privacy policy URL and fill contact details; capture 8 screenshots + record promo
 > video on a device; run the OEM matrix on real devices; enrol 20+ closed testers and soak.
@@ -515,7 +515,7 @@ Phase order **dependency order** hai — peeche wala aage wale ke bina nahi bane
 
 Still later (separate approved phase): optional cloud auth + sync UI and conflict rules (no cloud client is currently shipped); Wear OS companion; Google Calendar 2-way sync; advanced coaching / AI insights; friends challenges / leaderboards (opt-in only); study rooms (presence only, chat nahi); full string localization.
 
- > Backend is not part of the current app. Any future cloud backend requires a separate implementation and review; current behaviour is offline-first and emergency calls/alarms are never blocked.
+> Backend is not part of the current app. Any future cloud backend requires a separate implementation and review; current behaviour is offline-first and emergency calls/alarms are never blocked.
 
 ---
 
@@ -610,7 +610,7 @@ PDF achhi hai, lekin build shuru karne se pehle ye gaps hain. Har item ka **Fix*
 | # | Decision | Recommended Default |
 |---|---|---|
 | D1 | App ID (package name) | `com.typolock.app` |
-| D2 | minSdk / targetSdk | min 26 / target latest stable (API 36) |
+| D2 | minSdk / targetSdk | min 21 (core-library desugaring) / target 36 |
 | D3 | Cinematic reveal duration | First launch 1.8s, returning 0.9s, tap-to-skip |
 | D4 | Default blocklist | Khaali — user khud select kare (auto-suggest sirf popular social apps) |
 | D5 | Parachute limit reset | Calendar month (1st date par reset) |
@@ -620,7 +620,7 @@ PDF achhi hai, lekin build shuru karne se pehle ye gaps hain. Har item ka **Fix*
 | D9 | Hours saved | Actual completed session minutes |
 | D10 | Level thresholds | Novice 0 · Focused 10 · Monk 25 · Zen Master 50 floors |
 | D11 | Language MVP | EN + Hinglish microcopy (full Hindi Phase 14) |
-| D12 | Backend MVP | Zero — Firebase/Supabase Phase 14 mein decide |
+| D12 | Backend MVP | Zero — cloud sync deferred; any future backend is a separate approved phase |
 
 > In defaults ke saath build shuru ho sakta hai. Kisi bhi default ko badalna ho to sirf yahin badlo — phases automatically follow karenge.
 
