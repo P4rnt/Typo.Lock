@@ -55,6 +55,12 @@ No source-level evidence currently proves that skipping a permission should prev
 
 CI for the Tower navigation change is running as [run #224](https://github.com/P4rnt/Typo.Lock/actions/runs/53134650244) and [run #225](https://github.com/P4rnt/Typo.Lock/actions/runs/53134653893). These runs have not yet completed at the time of this report update.
 
+## Session lifecycle reliability change
+
+A duplicate-finalization risk was identified: completion callbacks could race and award more than one Tower floor for a single session. `SessionManager.finalizeSession` now serializes finalization with a coroutine `Mutex`, requires the persisted Room row to still be `RUNNING`, and refuses to clear the active-session store when the corresponding Room row is missing. This makes repeated finalization calls idempotent within the active process and protects the completion side-effects from duplicate execution. Commit: `d10e5c9ec757a4235eebf948600b770a7aa4e73b`. CI run [#230](https://github.com/P4rnt/Typo.Lock/actions/runs/53137529165) is queued; compile, lint and tests are not yet verified for this change.
+
+This guard does not yet prove crash-atomicity across Room and SharedPreferences, and it does not enforce the monthly Parachute quota. Those remain explicit follow-up work items.
+
 ## Latest reliability change
 
 A source-level UX defect was found in the permission setup action: the “Enable permissions for app blocking” button previously sent users to Usage Access first, even though Usage Access is optional and Accessibility is the actual blocker gate. The action now opens the Accessibility disclosure/settings first, and the section label no longer implies Usage Access is required. Commit: `846cf394a5ca48483106ee2a47045a88f5e15dc6`.
@@ -87,7 +93,7 @@ Source presence is not treated as proof of completion.
 
 1. Add/strengthen onboarding state and relaunch lifecycle tests.
 2. Verify independent permission denial and return paths.
-3. Audit/fix blocker safety, session recovery and Parachute invariants.
+3. Audit/fix blocker safety, session recovery and enforce the monthly Parachute quota.
 4. Complete Focus mode editing, app selection limits and timer-only/blocker-active status.
 5. Verify notes autosave error/process-death behavior and backup import rollback.
 6. Complete habit/planner rules and navigation gaps.
