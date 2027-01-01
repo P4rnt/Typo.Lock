@@ -48,11 +48,18 @@ Source inspection confirms that:
 
 No source-level evidence currently proves that skipping a permission should prevent app entry. However, full lifecycle/UI instrumentation and physical-device tests have not been run. The asynchronous DataStore completion path has no explicit in-flight/error UI, so it remains a reliability test priority. If a real device still exits, a crash stack trace is required to distinguish an onboarding state issue from an unrelated startup crash.
 
+## Additional implementation completed
+
+- Connected the Focus Home Tower action to the existing Profile & Tower destination; it was previously a no-op callback. Commit: `b533d2c3a5b8b4098f552f5fda17b455a04a6df8`.
+- Corrected the permission-page documentation to reflect the actual permission contract: Accessibility is required for blocking; Usage Access is optional for stats; notifications and exact alarms are optional.
+
+CI for the Tower navigation change is running as [run #224](https://github.com/P4rnt/Typo.Lock/actions/runs/53134650244) and [run #225](https://github.com/P4rnt/Typo.Lock/actions/runs/53134653893). These runs have not yet completed at the time of this report update.
+
 ## Latest reliability change
 
 A source-level UX defect was found in the permission setup action: the “Enable permissions for app blocking” button previously sent users to Usage Access first, even though Usage Access is optional and Accessibility is the actual blocker gate. The action now opens the Accessibility disclosure/settings first, and the section label no longer implies Usage Access is required. Commit: `846cf394a5ca48483106ee2a47045a88f5e15dc6`.
 
-CI for this code change is queued as [run #220](https://github.com/P4rnt/Typo.Lock/actions/runs/53133404379); it is not yet validated. Do not treat this change as CI-passed until that run completes.
+CI for this code change passed in [run #220](https://github.com/P4rnt/Typo.Lock/actions/runs/53133404379) and [run #221](https://github.com/P4rnt/Typo.Lock/actions/runs/53133409701).
 
 ## Screen audit findings
 
