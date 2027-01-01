@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,7 @@ import com.typolock.designsystem.theme.OffWhite
 import com.typolock.designsystem.theme.Spacing
 import com.typolock.platform.ActiveSession
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /**
@@ -61,6 +63,7 @@ fun FrictionPauseScreen(
     onBackToFocus: () -> Unit,
     onOpenAnyway: suspend (String) -> Unit,
 ) {
+    val actionScope = rememberCoroutineScope()
     var countdown by remember { mutableStateOf(5) }
     var mathAnswer by remember { mutableStateOf("") }
     var mathSolved by remember { mutableStateOf(false) }
@@ -158,9 +161,8 @@ fun FrictionPauseScreen(
         Spacer(modifier = Modifier.height(Spacing.sm))
         TextButton(
             onClick = {
-                // Suspend call handled by the caller via runBlocking-free
-                // coroutine launch in the Activity layer.
-                kotlinx.coroutines.runBlocking { onOpenAnyway(blockedPackageName) }
+                // Never block the main thread while persisting the 5-minute pass.
+                actionScope.launch { onOpenAnyway(blockedPackageName) }
             },
             enabled = canOpenAnyway,
         ) {
